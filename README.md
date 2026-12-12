@@ -39,7 +39,7 @@ A responsive student directory prototype containing fictional student records fo
 6. Enable Include exited students to test exited records.
 
 ## Live Preview
-[Insert GitHub Pages URL]
+(https://r4kshith.github.io/Finding-a-child-s-learning-level/)
 
 ## Source Code
 [index.html](index.html)
