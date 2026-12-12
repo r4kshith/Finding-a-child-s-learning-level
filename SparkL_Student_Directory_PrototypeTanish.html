@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SparkL Student Directory (Simulated Data)</title>
+<style>
+:root{--bg:#F5F2FB;--card:#fff;--ink:#1F2233;--muted:#5E6378;--line:#DDD8EC;--accent:#6D45C9;--accent-ink:#fff;--soft:#EEE8FA;--warn-bg:#FFF4D6;--warn-ink:#5B4300;--ok:#1B7F5B;--ok-bg:#DDF3E8;--gone:#8A4B00;--gone-bg:#FDE9D2;--focus:#2B6CB0}
+@media (prefers-color-scheme:dark){:root{--bg:#15131D;--card:#201D2C;--ink:#ECE9F5;--muted:#A9A5BD;--line:#38334A;--accent:#A98BFF;--accent-ink:#17102B;--soft:#2B2640;--warn-bg:#3A3112;--warn-ink:#FBE7A6;--ok:#7FD9AE;--ok-bg:#183A2C;--gone:#FFC68A;--gone-bg:#40290F;--focus:#8DB8FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+h1{margin:6px 0 2px;font-size:clamp(24px,5vw,34px);line-height:1.15}
+.sub{margin:0 0 12px;color:var(--muted)}
+.sim{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:14px;margin:10px 0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+label.lbl{display:block;font-weight:600;margin-bottom:6px}
+.sr{display:flex;gap:8px}
+.sr input[type=search]{flex:1;min-width:0;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.clear{padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.count{color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1.1fr 1.4fr 1.6fr auto;gap:6px 14px;align-items:center}
+.item .k{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.uid{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.name{font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:4px}
+.b-active{background:var(--ok-bg);color:var(--ok)}.b-exited{background:var(--gone-bg);color:var(--gone)}.b-sim{background:var(--soft);color:var(--accent)}
+.open{padding:8px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.item .meta{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.empty{margin-top:14px;text-align:center;padding:26px 16px}
+.empty h2{margin:0 0 6px;font-size:19px}
+.empty p{margin:4px 0;color:var(--muted)}
+.empty .act{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.empty button{padding:9px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-weight:600}
+.note{margin-top:12px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:14px}
+.foot{margin:18px 0 6px;color:var(--muted);font-size:12.5px}
+@media (max-width:640px){.item{grid-template-columns:1fr auto}.item>.c-name{grid-column:1}.item>.c-centre{grid-column:1/-1}.open{grid-column:2;grid-row:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Team Cache &middot; SparkL</span><span>Task 2 &middot; Subtask 2 &middot; Student directory and search</span></div>
+  <h1>Student directory</h1>
+  <p class="sub">Find a student by name or UID.</p>
+  <div class="sim" role="note"><strong>SIMULATED DATA.</strong> All students below are fictional. No real child is represented.</div>
+
+  <div class="panel">
+    <label class="lbl" for="q">Search by name or UID</label>
+    <div class="sr">
+      <input id="q" type="search" placeholder="e.g. Sim Learner 03 or SIM-0003" autocomplete="off" spellcheck="false">
+      <button id="clear" class="clear" type="button" aria-label="Clear search" hidden>Clear</button>
+    </div>
+    <div class="row2">
+      <label class="chk"><input id="exited" type="checkbox"> Include exited students</label>
+      <span id="count" class="count" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div id="notice" class="note" hidden></div>
+  <ul id="list" class="list"></ul>
+  <div id="empty" class="panel empty" hidden></div>
+
+  <p class="foot">Directory fields only: UID, name, centre, status and years on record. Skill grades and the full profile are not shown here. Exited students are hidden unless you tick the box.</p>
+</div>
+
+<script type="application/json" id="data">{"_meta":{"label":"SIMULATED DATA - fictional records for prototype testing. No real child is represented.","academic_years":["2025-26","2026-27"],"subjects":["Kannada","English","Mathematics"],"grade_note":"The 1-5 skill-grade scale is a placeholder until SparkL confirms its real definitions."},"centres":[{"centre_id":"C1","name":"Sim Centre North"},{"centre_id":"C2","name":"Sim Centre East"},{"centre_id":"C3","name":"Sim Centre South"}],"students":[{"uid":"SIM-0001","display_name":"Sim Learner 01","simulated":true,"centre_id":"C1","centre_name":"Sim Centre North","year_of_birth":2016,"enrolment_date":"2024-06-10","enrolled_school_grade_2026_27":4,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":150,"sessions_attended":138},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":58}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"P"},{"date":"2026-11-21","status":"A"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"P"},{"date":"2026-11-27","status":"A"}],"entries":[{"date":"2026-10-14","type":"Observation","text":"Read a short sentence aloud without prompting."},{"date":"2026-06-20","type":"Journey","text":"Moved up to the afternoon reading group."}]},{"uid":"SIM-0002","display_name":"Sim Learner 02","simulated":true,"centre_id":"C1","centre_name":"Sim Centre North","year_of_birth":2015,"enrolment_date":"2024-06-10","enrolled_school_grade_2026_27":5,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-11-27","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":150,"sessions_attended":121},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":52}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"A"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"A"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2026-11-05","type":"Observation","text":"Stays on familiar words; avoids new Kannada passages."}]},{"uid":"SIM-0003","display_name":"Sim Learner 03","simulated":true,"centre_id":"C2","centre_name":"Sim Centre East","year_of_birth":2017,"enrolment_date":"2025-06-09","enrolled_school_grade_2026_27":3,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-11-27","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":120,"sessions_attended":104},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":55}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"A"},{"date":"2026-11-20","status":"P"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"A"},{"date":"2026-11-26","status":"P"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2025-08-20","type":"Journey","text":"Joined the centre."}]},{"uid":"SIM-0004","display_name":"Sim Learner 04","simulated":true,"centre_id":"C2","centre_name":"Sim Centre East","year_of_birth":2014,"enrolment_date":"2024-06-10","enrolled_school_grade_2026_27":6,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":4,"note":"Reads a paragraph / multiplies"},{"date":"2026-02-20","skill_grade":4,"note":"Reads a paragraph / multiplies"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":4,"note":"Reads a paragraph / multiplies"},{"date":"2026-11-27","skill_grade":5,"note":"Reads a story fluently / divides"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-02-20","skill_grade":4,"note":"Reads a paragraph / multiplies"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":4,"note":"Reads a paragraph / multiplies"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":150,"sessions_attended":143},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":60}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"A"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"P"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"A"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"P"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2026-10-30","type":"Observation","text":"Helps younger children with letters."},{"date":"2026-04-15","type":"Journey","text":"Took part in centre storytelling day."}]},{"uid":"SIM-0005","display_name":"Sim Learner 05","simulated":true,"centre_id":"C3","centre_name":"Sim Centre South","year_of_birth":2016,"enrolment_date":"2026-06-08","enrolled_school_grade_2026_27":4,"home_language":"Telugu","status":"active","learning_records":[{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-11-27","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-11-27","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]}],"attendance_summary":[{"academic_year":"2026-27","sessions_held":55,"sessions_attended":47}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"A"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"P"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"A"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"P"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2026-06-08","type":"Journey","text":"Joined the centre; speaks Telugu at home."},{"date":"2026-11-12","type":"Observation","text":"Understands Kannada instructions better than she can read them."}]},{"uid":"SIM-0006","display_name":"Sim Learner 06","simulated":true,"centre_id":"C3","centre_name":"Sim Centre South","year_of_birth":2015,"enrolment_date":"2024-06-10","enrolled_school_grade_2026_27":5,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":150,"sessions_attended":119},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":36}],"attendance_log_recent":[{"date":"2026-11-16","status":"A"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"P"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"P"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2026-11-18","type":"Observation","text":"Missed many sessions this term; engaged when present."}]},{"uid":"SIM-0007","display_name":"Sim Learner 07","simulated":true,"centre_id":"C1","centre_name":"Sim Centre North","year_of_birth":2017,"enrolment_date":"2025-06-09","enrolled_school_grade_2026_27":null,"home_language":"Kannada","status":"exited","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":1,"note":"Recognises letters / numbers 1-9 with support"},{"date":"2026-02-20","skill_grade":2,"note":"Reads words / numbers to 99 with support"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":110,"sessions_attended":81}],"attendance_log_recent":[],"entries":[{"date":"2026-03-10","type":"Journey","text":"Left the programme (simulated reason: relocation)."}]},{"uid":"SIM-0008","display_name":"Sim Learner 08","simulated":true,"centre_id":"C2","centre_name":"Sim Centre East","year_of_birth":2016,"enrolment_date":"2024-06-10","enrolled_school_grade_2026_27":4,"home_language":"Kannada","status":"active","learning_records":[{"academic_year":"2025-26","subject":"Kannada","assessments":[{"date":"2025-09-12","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Kannada","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":4,"note":"Reads a paragraph / multiplies"}]},{"academic_year":"2025-26","subject":"English","assessments":[{"date":"2025-09-12","skill_grade":2,"note":"Reads words / numbers to 99 with support"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"English","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2025-26","subject":"Mathematics","assessments":[{"date":"2025-09-12","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-02-20","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]},{"academic_year":"2026-27","subject":"Mathematics","assessments":[{"date":"2026-09-11","skill_grade":3,"note":"Reads short sentences / adds and subtracts"},{"date":"2026-11-27","skill_grade":3,"note":"Reads short sentences / adds and subtracts"}]}],"attendance_summary":[{"academic_year":"2025-26","sessions_held":150,"sessions_attended":132},{"academic_year":"2026-27","sessions_held":62,"sessions_attended":54}],"attendance_log_recent":[{"date":"2026-11-16","status":"P"},{"date":"2026-11-17","status":"P"},{"date":"2026-11-18","status":"P"},{"date":"2026-11-19","status":"P"},{"date":"2026-11-20","status":"A"},{"date":"2026-11-21","status":"P"},{"date":"2026-11-23","status":"P"},{"date":"2026-11-24","status":"P"},{"date":"2026-11-25","status":"P"},{"date":"2026-11-26","status":"A"},{"date":"2026-11-27","status":"P"}],"entries":[{"date":"2026-11-20","type":"Observation","text":"Struggles to carry over in subtraction."}]}]}</script>
+<script>
+/* Directory + search core (pure functions, no DOM). Hooks: centreId is ready for Subtask 3. */
+function compactText(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function matchesQuery(student, query) {
+  var tokens = String(query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  var hay = (student.display_name + " " + student.uid).toLowerCase();
+  var hayCompact = compactText(hay);
+  return tokens.every(function (t) {
+    if (hay.indexOf(t) !== -1) return true;
+    // allow "sim0001" or "sim 0001" style UIDs; only for plain letter/digit/hyphen tokens
+    return /^[a-z0-9\-_.]+$/.test(t) && compactText(t) !== "" && hayCompact.indexOf(compactText(t)) !== -1;
+  });
+}
+function filterStudents(students, opts) {
+  opts = opts || {};
+  return students.filter(function (s) {
+    if (!opts.includeExited && s.status === "exited") return false;
+    if (opts.centreId && s.centre_id !== opts.centreId) return false;
+    return matchesQuery(s, opts.query);
+  }).sort(function (a, b) { return a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0; });
+}
+if (typeof module !== "undefined") module.exports = { filterStudents: filterStudents, matchesQuery: matchesQuery };
+
+(function () {
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var STUDENTS = DATA.students;
+  var $q = document.getElementById("q"), $clear = document.getElementById("clear"), $ex = document.getElementById("exited");
+  var $list = document.getElementById("list"), $empty = document.getElementById("empty"), $count = document.getElementById("count"), $notice = document.getElementById("notice");
+  var centreFilter = null; // reserved for Subtask 3 (centre selector will set this)
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function yearsOf(s) {
+    var y = {}; s.learning_records.forEach(function (r) { y[r.academic_year] = 1; });
+    return Object.keys(y).sort().join(", ") || "None";
+  }
+  function field(label, value, cls) {
+    var w = el("div", cls); w.appendChild(el("span", "k", label)); return { wrap: w, set: function (n) { w.appendChild(n); return w; } };
+  }
+  function row(s) {
+    var li = el("li", "item");
+    var a = field("UID", "", "c-uid"); li.appendChild(a.set(el("span", "uid", s.uid)));
+    var b = field("Name", "", "c-name"); var nm = el("span", "name", s.display_name); b.wrap.appendChild(nm);
+    var sim = el("span", "badge b-sim", "SIMULATED"); b.wrap.appendChild(document.createElement("br")); b.wrap.appendChild(sim);
+    li.appendChild(b.wrap);
+    var c = field("Centre", "", "c-centre"); c.wrap.appendChild(el("span", "", s.centre_id + " \u00B7 " + s.centre_name));
+    c.wrap.appendChild(document.createElement("br"));
+    c.wrap.appendChild(el("span", "badge " + (s.status === "exited" ? "b-exited" : "b-active"), s.status === "exited" ? "Exited" : "Active"));
+    li.appendChild(c.wrap);
+    var btn = el("button", "open", "Open profile"); btn.type = "button";
+    btn.setAttribute("aria-label", "Open profile for " + s.display_name + " (" + s.uid + ")");
+    btn.addEventListener("click", function () { openProfile(s); });
+    li.appendChild(btn);
+    li.appendChild(el("div", "meta", "Records on file for: " + yearsOf(s)));
+    return li;
+  }
+  function openProfile(s) {
+    // Hook for Subtask 4 (multi-year profile). Until then, show a clear message instead of a dead end.
+    location.hash = "student=" + encodeURIComponent(s.uid);
+    document.dispatchEvent(new CustomEvent("student:open", { detail: { uid: s.uid } }));
+    $notice.hidden = false;
+    $notice.textContent = "Selected " + s.display_name + " (" + s.uid + "). The multi-year profile page is built in Subtask 4 and will open from here.";
+  }
+  function emptyState(query, hiddenExited) {
+    $empty.hidden = false; $empty.textContent = "";
+    $empty.appendChild(el("h2", "", query ? "No student matches \u201C" + query + "\u201D" : "No students to show"));
+    if (query) {
+      $empty.appendChild(el("p", "", "Check the spelling, or try a UID such as SIM-0003."));
+      $empty.appendChild(el("p", "", "You can search by part of a name, for example \u201Clearner 3\u201D."));
+    }
+    if (hiddenExited > 0) {
+      $empty.appendChild(el("p", "", hiddenExited + " exited student" + (hiddenExited > 1 ? "s match" : " matches") + " this search but " + (hiddenExited > 1 ? "are" : "is") + " hidden."));
+    }
+    var act = el("div", "act");
+    if (hiddenExited > 0) { var b1 = el("button", "", "Include exited students"); b1.type = "button"; b1.onclick = function () { $ex.checked = true; render(); }; act.appendChild(b1); }
+    if (query) { var b2 = el("button", "", "Clear search"); b2.type = "button"; b2.onclick = function () { $q.value = ""; render(); $q.focus(); }; act.appendChild(b2); }
+    $empty.appendChild(act);
+  }
+  function render() {
+    var query = $q.value.trim();
+    $clear.hidden = !$q.value;
+    var opts = { query: query, includeExited: $ex.checked, centreId: centreFilter };
+    var res = filterStudents(STUDENTS, opts);
+    var pool = filterStudents(STUDENTS, { query: "", includeExited: $ex.checked, centreId: centreFilter }).length;
+    $list.textContent = ""; $empty.hidden = true;
+    if (res.length) { res.forEach(function (s) { $list.appendChild(row(s)); }); }
+    else {
+      var hidden = $ex.checked ? 0 : filterStudents(STUDENTS, { query: query, includeExited: true, centreId: centreFilter }).length;
+      emptyState(query, hidden);
+    }
+    var noun = $ex.checked ? "students" : "active students";
+    $count.textContent = query ? res.length + " of " + pool + " " + noun + " match" : "Showing " + res.length + " " + noun;
+  }
+  $q.addEventListener("input", render);
+  $q.addEventListener("keydown", function (e) { if (e.key === "Escape" && $q.value) { $q.value = ""; render(); } });
+  $clear.addEventListener("click", function () { $q.value = ""; render(); $q.focus(); });
+  $ex.addEventListener("change", render);
+  window.SparklDirectory = { students: STUDENTS, filter: filterStudents, setCentre: function (id) { centreFilter = id || null; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>
