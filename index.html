@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SparkL – Student Directory (simulated data)</title>
+<link rel="stylesheet" href="styles.css"></head><body><main>
+<h1>Student directory</h1>
+<p class="sub">SparkL learning records · find a student by name or UID</p>
+<div class="banner"><b>Simulated data.</b> All students below are fictional. No real child&#8217;s information is shown.</div>
+<div class="controls">
+  <div class="field grow"><label for="q">Search by name or UID</label>
+    <div class="sr"><input id="q" type="search" placeholder="e.g. Sim Learner 03 or SIM-0003" autocomplete="off"><button id="clear" type="button" hidden>Clear</button></div></div>
+  <div class="field"><label for="centre">Centre</label><select id="centre"></select></div>
+</div>
+<p class="hint">Results update as you type or change the centre. The centre filter and the search work together. Search is not case-sensitive and partial names or UIDs work.</p>
+<div class="status"><span id="count" role="status" aria-live="polite"></span><button id="resetall" type="button" class="link" hidden>Clear all filters</button></div>
+<div class="tw" id="results"><table><thead><tr><th>UID</th><th>Name</th><th>Centre</th><th>Status</th><th>Latest skill grade (1&#8211;5)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden><b>No students found</b><p id="emptymsg"></p><button type="button" id="showall">Clear all filters</button></div>
+</main>
+<script src="data.js"></script>
+<script src="search.js"></script></body></html>
