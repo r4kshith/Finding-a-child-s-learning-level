@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Learning Record — Attendance Views</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Student Record Prototype</p>
+        <h1>Attendance Overview</h1>
+      </div>
+      <div class="sim-badge" title="All records are simulated; no real child data is used.">
+        Simulated Data &middot; No Real Child Data
+      </div>
+    </header>
+
+    <section class="student-bar card" aria-label="Student selection">
+      <div class="student-selector">
+        <label for="student-select">Student ID</label>
+        <select id="student-select"></select>
+      </div>
+      <div class="student-meta">
+        <span class="meta-label">Centre</span>
+        <strong id="centre-label">—</strong>
+      </div>
+      <div class="student-meta">
+        <span class="meta-label">All-Time Recorded Sessions</span>
+        <strong id="all-time-count">0</strong>
+      </div>
+    </section>
+
+    <section class="card attendance-card" aria-label="Attendance views">
+      <div class="controls-row">
+        <div class="view-toggle" role="tablist" aria-label="Attendance view mode">
+          <button
+            id="btn-monthly"
+            class="toggle-btn active"
+            role="tab"
+            aria-selected="true"
+            type="button"
+          >
+            Monthly View
+          </button>
+          <button
+            id="btn-yearly"
+            class="toggle-btn"
+            role="tab"
+            aria-selected="false"
+            type="button"
+          >
+            Yearly View
+          </button>
+        </div>
+
+        <div class="period-controls">
+          <div id="month-control" class="control-group">
+            <label for="month-select">Month</label>
+            <select id="month-select"></select>
+          </div>
+          <div class="control-group">
+            <label for="year-select">Year</label>
+            <select id="year-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="period-banner">
+        <div>
+          <span class="banner-label" id="period-type-label">Selected Month</span>
+          <h2 id="selected-period-heading">—</h2>
+        </div>
+        <div class="legend" aria-label="Attendance status legend">
+          <span class="legend-item">
+            <span class="dot dot-present" aria-hidden="true"></span>
+            Attended (Present)
+          </span>
+          <span class="legend-item">
+            <span class="dot dot-absent" aria-hidden="true"></span>
+            Missed (Absent)
+          </span>
+        </div>
+      </div>
+
+      <div class="summary-grid" aria-label="Attendance totals">
+        <div class="stat-card stat-present">
+          <span class="stat-label">Attended</span>
+          <strong class="stat-value" id="stat-attended">0</strong>
+        </div>
+        <div class="stat-card stat-absent">
+          <span class="stat-label">Missed</span>
+          <strong class="stat-value" id="stat-missed">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Sessions</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Attendance Rate</span>
+          <strong class="stat-value" id="stat-rate">0%</strong>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3 id="empty-title">No attendance entries for this period</h3>
+        <p id="empty-message"></p>
+      </div>
+
+      <div id="monthly-view" class="monthly-layout">
+        <div class="calendar-panel">
+          <h3 class="panel-title">Calendar Grid</h3>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
+            <span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+
+        <div class="table-panel">
+          <h3 class="panel-title">Session Log</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="yearly-view" class="yearly-layout" hidden>
+        <h3 class="panel-title">Monthly Breakdown</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Attended</th>
+              <th>Missed</th>
+              <th>Total</th>
+              <th>Rate</th>
+              <th>Visual</th>
+            </tr>
+          </thead>
+          <tbody id="yearly-table-body"></tbody>
+          <tfoot id="yearly-table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

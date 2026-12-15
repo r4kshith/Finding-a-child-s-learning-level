@@ -1,0 +1,154 @@
+{
+  "_meta": {
+    "description": "Simulated student learning level records for prototype views. No real child data is used.",
+    "sparkl_terminology_status": "PLACEHOLDER - SparkL's official materials were not available in the repository; level labels and observation scales are marked as placeholders and require confirmation.",
+    "needs_confirmation": [
+      "Exact SparkL level labels/tiers for Kannada, English, and Mathematics",
+      "Official assessment period naming convention (e.g., Baseline/Midline/Endline vs. Term/Quarter)",
+      "Educator observation rating scale or rubric (e.g., Emerging/Developing/Proficient vs. numeric)"
+    ]
+  },
+  "records": [
+    {
+      "student_id": "STU-SIM-001",
+      "centre_label": "Centre-North-Demo",
+      "attendance_dates": [
+        { "date": "2025-12-15", "status": "present" },
+        { "date": "2025-12-16", "status": "present" },
+        { "date": "2025-12-17", "status": "absent" },
+        { "date": "2026-01-05", "status": "present" },
+        { "date": "2026-01-06", "status": "present" },
+        { "date": "2026-01-07", "status": "absent" },
+        { "date": "2026-01-08", "status": "present" },
+        { "date": "2026-02-02", "status": "present" },
+        { "date": "2026-02-03", "status": "absent" },
+        { "date": "2026-02-04", "status": "absent" },
+        { "date": "2026-02-05", "status": "present" },
+        { "date": "2026-02-06", "status": "present" }
+      ],
+      "assessments": [
+        {
+          "assessment_period": "2026-Q1 (Baseline)",
+          "assessed_on": "2026-01-10",
+          "subject_levels": {
+            "kannada": "[PLACEHOLDER] Level 1 - Letter Recognition",
+            "english": "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+            "mathematics": "[PLACEHOLDER] Level 2 - Basic Addition & Subtraction"
+          },
+          "educator_observations": {
+            "general_development": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Participates in group activities; fine motor skills progressing steadily."
+            },
+            "behaviour": {
+              "rating": "[PLACEHOLDER] Positive",
+              "notes": "Cooperative with peers and attentive during short tasks."
+            },
+            "memory": {
+              "rating": "[PLACEHOLDER] Emerging",
+              "notes": "Recalls familiar rhymes; needs occasional prompts for multi-step instructions."
+            },
+            "language_proficiency": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Communicates comfortably in Kannada; building basic English vocabulary."
+            },
+            "comprehension": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Understands simple spoken stories and answers direct questions."
+            },
+            "conceptual_understanding": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Grasps concrete counting and grouping concepts using visual aids."
+            }
+          }
+        },
+        {
+          "assessment_period": "2026-Q2 (Midline)",
+          "assessed_on": "2026-04-12",
+          "subject_levels": {
+            "kannada": "[PLACEHOLDER] Level 2 - Simple Word Reading",
+            "english": "[PLACEHOLDER] Level 2 - Sight Words",
+            "mathematics": "[PLACEHOLDER] Level 3 - Two-Digit Operations"
+          },
+          "educator_observations": {
+            "general_development": {
+              "rating": "[PLACEHOLDER] Proficient",
+              "notes": "Shows increased confidence and independence in classroom routines."
+            },
+            "behaviour": {
+              "rating": "[PLACEHOLDER] Positive",
+              "notes": "Helps peers during paired reading exercises."
+            },
+            "memory": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Retains new vocabulary across weekly sessions."
+            },
+            "language_proficiency": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Forms short sentences in both Kannada and English."
+            },
+            "comprehension": {
+              "rating": "[PLACEHOLDER] Proficient",
+              "notes": "Summarizes short passages accurately."
+            },
+            "conceptual_understanding": {
+              "rating": "[PLACEHOLDER] Proficient",
+              "notes": "Applies place-value concepts without concrete manipulatives."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "student_id": "STU-SIM-002",
+      "centre_label": "Centre-South-Demo",
+      "attendance_dates": [
+        { "date": "2025-12-18", "status": "present" },
+        { "date": "2025-12-19", "status": "absent" },
+        { "date": "2026-01-05", "status": "present" },
+        { "date": "2026-01-06", "status": "absent" },
+        { "date": "2026-01-07", "status": "present" },
+        { "date": "2026-01-08", "status": "present" },
+        { "date": "2026-02-09", "status": "present" },
+        { "date": "2026-02-10", "status": "present" }
+      ],
+      "assessments": [
+        {
+          "assessment_period": "2026-Q1 (Baseline)",
+          "assessed_on": "2026-01-11",
+          "subject_levels": {
+            "kannada": "[PLACEHOLDER] Level 2 - Simple Word Reading",
+            "english": "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+            "mathematics": "[PLACEHOLDER] Level 1 - Number Sense (1-50)"
+          },
+          "educator_observations": {
+            "general_development": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Engages well in hands-on tasks; settles quickly into routine."
+            },
+            "behaviour": {
+              "rating": "[PLACEHOLDER] Positive",
+              "notes": "Polite and curious; asks questions during activities."
+            },
+            "memory": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Remembers number sequences well."
+            },
+            "language_proficiency": {
+              "rating": "[PLACEHOLDER] Developing",
+              "notes": "Strong oral fluency in Kannada; early stage in English."
+            },
+            "comprehension": {
+              "rating": "[PLACEHOLDER] Emerging",
+              "notes": "Follows single-step instructions; benefits from visual cues."
+            },
+            "conceptual_understanding": {
+              "rating": "[PLACEHOLDER] Emerging",
+              "notes": "Working on one-to-one correspondence with larger sets."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
