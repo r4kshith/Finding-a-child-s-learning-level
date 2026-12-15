@@ -3,6 +3,7 @@ import {
   getMonthlyAttendance,
   getYearlyAttendance,
 } from "./attendance.js";
+import { SUBJECTS, getLearningProgress } from "./learningProgress.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -23,6 +24,26 @@ const FALLBACK_RECORDS = [
       { date: "2026-02-05", status: "present" },
       { date: "2026-02-06", status: "present" },
     ],
+    assessments: [
+      {
+        assessment_period: "2026-Q1 (Baseline)",
+        assessed_on: "2026-01-10",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 1 - Letter Recognition",
+          english: "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+          mathematics: "[PLACEHOLDER] Level 2 - Basic Addition & Subtraction",
+        },
+      },
+      {
+        assessment_period: "2026-Q2 (Midline)",
+        assessed_on: "2026-04-12",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 2 - Simple Word Reading",
+          english: "[PLACEHOLDER] Level 2 - Sight Words",
+          mathematics: "[PLACEHOLDER] Level 3 - Two-Digit Operations",
+        },
+      },
+    ],
   },
   {
     student_id: "STU-SIM-002",
@@ -36,6 +57,17 @@ const FALLBACK_RECORDS = [
       { date: "2026-01-08", status: "present" },
       { date: "2026-02-09", status: "present" },
       { date: "2026-02-10", status: "present" },
+    ],
+    assessments: [
+      {
+        assessment_period: "2026-Q1 (Baseline)",
+        assessed_on: "2026-01-11",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 2 - Simple Word Reading",
+          english: "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+          mathematics: "[PLACEHOLDER] Level 1 - Number Sense (1-50)",
+        },
+      },
     ],
   },
 ];
@@ -72,6 +104,10 @@ const els = {
   monthlyTableBody: document.getElementById("monthly-table-body"),
   yearlyTableBody: document.getElementById("yearly-table-body"),
   yearlyTableFoot: document.getElementById("yearly-table-foot"),
+  learningEmptyState: document.getElementById("learning-empty-state"),
+  learningContent: document.getElementById("learning-content"),
+  startingEndingBody: document.getElementById("starting-ending-body"),
+  periodicResultsList: document.getElementById("periodic-results-list"),
 };
 
 async function loadRecords() {
@@ -267,6 +303,89 @@ function renderYearlyTable(yearly) {
   els.yearlyTableFoot.appendChild(footRow);
 }
 
+function renderLearningProgress(student) {
+  const progress = getLearningProgress(student.assessments);
+
+  if (!progress.hasAssessments) {
+    els.learningEmptyState.hidden = false;
+    els.learningContent.hidden = true;
+    return;
+  }
+
+  els.learningEmptyState.hidden = true;
+  els.learningContent.hidden = false;
+
+  els.startingEndingBody.innerHTML = "";
+  for (const subj of progress.subjects) {
+    const tr = document.createElement("tr");
+
+    const tdSubject = document.createElement("td");
+    const strongSubj = document.createElement("strong");
+    strongSubj.textContent = subj.label;
+    tdSubject.appendChild(strongSubj);
+
+    const tdStartLevel = document.createElement("td");
+    const startPill = document.createElement("span");
+    startPill.className = "level-pill";
+    startPill.textContent = subj.starting.level;
+    tdStartLevel.appendChild(startPill);
+
+    const tdStartMeta = document.createElement("td");
+    tdStartMeta.textContent = subj.starting.period;
+    const startDate = document.createElement("span");
+    startDate.className = "period-meta";
+    startDate.textContent = `Assessed: ${subj.starting.assessedOn}`;
+    tdStartMeta.appendChild(startDate);
+
+    const tdEndLevel = document.createElement("td");
+    const endPill = document.createElement("span");
+    endPill.className = "level-pill";
+    endPill.textContent = subj.ending.level;
+    tdEndLevel.appendChild(endPill);
+
+    const tdEndMeta = document.createElement("td");
+    tdEndMeta.textContent = subj.ending.period;
+    const endDate = document.createElement("span");
+    endDate.className = "period-meta";
+    endDate.textContent = `Assessed: ${subj.ending.assessedOn}`;
+    tdEndMeta.appendChild(endDate);
+
+    tr.append(tdSubject, tdStartLevel, tdStartMeta, tdEndLevel, tdEndMeta);
+    els.startingEndingBody.appendChild(tr);
+  }
+
+  els.periodicResultsList.innerHTML = "";
+  for (const period of progress.periods) {
+    const card = document.createElement("div");
+    card.className = "period-card";
+
+    const header = document.createElement("div");
+    header.className = "period-card-header";
+    const title = document.createElement("strong");
+    title.textContent = period.assessment_period;
+    const dateSpan = document.createElement("span");
+    dateSpan.className = "period-date";
+    dateSpan.textContent = period.assessed_on;
+    header.append(title, dateSpan);
+
+    const list = document.createElement("ul");
+    list.className = "subject-list";
+    for (const { key, label } of SUBJECTS) {
+      const li = document.createElement("li");
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "subject-name";
+      nameSpan.textContent = label;
+      const valSpan = document.createElement("span");
+      valSpan.textContent = period.subject_levels[key];
+      li.append(nameSpan, valSpan);
+      list.appendChild(li);
+    }
+
+    card.append(header, list);
+    els.periodicResultsList.appendChild(card);
+  }
+}
+
 function render() {
   const student = getSelectedStudent();
   if (!student) return;
@@ -325,6 +444,8 @@ function render() {
       renderYearlyTable(yearly);
     }
   }
+
+  renderLearningProgress(student);
 }
 
 async function init() {
