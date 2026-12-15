@@ -197,6 +197,67 @@
         </div>
       </div>
     </section>
+
+    <section class="card observations-card" aria-label="Educator observations">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Educator Notes</p>
+          <h2>Educator Observations</h2>
+        </div>
+        <span class="sim-badge">Simulated Record &middot; No Real Child Details</span>
+      </div>
+
+      <p class="section-note">
+        Record plain-language observations under the brief's six categories, tied to a date and the
+        selected simulated student ID.
+      </p>
+
+      <div class="observations-layout">
+        <form id="observation-form" class="obs-form" novalidate>
+          <h3 class="panel-title">Add Observation</h3>
+
+          <div class="form-field">
+            <label for="obs-category">Category</label>
+            <select id="obs-category" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="obs-date">Observation Date</label>
+            <input id="obs-date" type="date" required />
+          </div>
+
+          <div class="form-field">
+            <label for="obs-text">Observation Note</label>
+            <textarea
+              id="obs-text"
+              rows="4"
+              required
+              placeholder="Write a brief, plain-language observation..."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="primary-btn">Save Observation</button>
+          <p id="obs-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <div class="obs-list-panel">
+          <div class="obs-list-header">
+            <h3 class="panel-title">Saved Observations</h3>
+            <div class="control-group">
+              <label for="obs-filter">Filter</label>
+              <select id="obs-filter"></select>
+            </div>
+          </div>
+
+          <div id="obs-empty-state" class="empty-state" hidden>
+            <h3>No observations match this filter</h3>
+            <p>Select "All Categories" or add a new observation using the form.</p>
+          </div>
+
+          <div id="obs-list" class="obs-list"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="src/app.js"></script>

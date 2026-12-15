@@ -4,6 +4,11 @@ import {
   getYearlyAttendance,
 } from "./attendance.js";
 import { SUBJECTS, getLearningProgress } from "./learningProgress.js";
+import {
+  OBSERVATION_CATEGORIES,
+  extractInitialObservations,
+  addObservation,
+} from "./observations.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -78,6 +83,8 @@ const state = {
   viewMode: "monthly", // "monthly" | "yearly"
   year: 2026,
   month: 1, // 1-12
+  obsFilter: "all",
+  observationsByStudent: new Map(),
 };
 
 const els = {
@@ -108,6 +115,14 @@ const els = {
   learningContent: document.getElementById("learning-content"),
   startingEndingBody: document.getElementById("starting-ending-body"),
   periodicResultsList: document.getElementById("periodic-results-list"),
+  obsForm: document.getElementById("observation-form"),
+  obsCategory: document.getElementById("obs-category"),
+  obsDate: document.getElementById("obs-date"),
+  obsText: document.getElementById("obs-text"),
+  obsFeedback: document.getElementById("obs-feedback"),
+  obsFilter: document.getElementById("obs-filter"),
+  obsEmptyState: document.getElementById("obs-empty-state"),
+  obsList: document.getElementById("obs-list"),
 };
 
 async function loadRecords() {
@@ -160,6 +175,29 @@ function populateControls() {
     els.yearSelect.appendChild(opt);
   }
   els.yearSelect.value = String(state.year);
+
+  els.obsCategory.innerHTML = "";
+  els.obsFilter.innerHTML = "";
+  const allOpt = document.createElement("option");
+  allOpt.value = "all";
+  allOpt.textContent = "All Categories";
+  els.obsFilter.appendChild(allOpt);
+
+  for (const { key, label } of OBSERVATION_CATEGORIES) {
+    const formOpt = document.createElement("option");
+    formOpt.value = key;
+    formOpt.textContent = label;
+    els.obsCategory.appendChild(formOpt);
+
+    const filterOpt = document.createElement("option");
+    filterOpt.value = key;
+    filterOpt.textContent = label;
+    els.obsFilter.appendChild(filterOpt);
+  }
+
+  if (!els.obsDate.value) {
+    els.obsDate.value = new Date().toISOString().slice(0, 10);
+  }
 }
 
 function updateSummaryCards(summary) {
@@ -386,6 +424,86 @@ function renderLearningProgress(student) {
   }
 }
 
+function getStorageKey(studentId) {
+  return `sparkl_sim_observations_${studentId}`;
+}
+
+function getStudentObservations(student) {
+  if (state.observationsByStudent.has(student.student_id)) {
+    return state.observationsByStudent.get(student.student_id);
+  }
+
+  let saved = [];
+  try {
+    const raw = localStorage.getItem(getStorageKey(student.student_id));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) saved = parsed;
+    }
+  } catch {
+    // Ignore storage errors if unavailable.
+  }
+
+  const initial = extractInitialObservations(student);
+  const combined = [...saved, ...initial].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+  state.observationsByStudent.set(student.student_id, combined);
+  return combined;
+}
+
+function saveCustomObservation(studentId, entry) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(studentId));
+    const existing = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(existing) ? [entry, ...existing] : [entry];
+    localStorage.setItem(getStorageKey(studentId), JSON.stringify(next));
+  } catch {
+    // Ignore storage errors if unavailable.
+  }
+}
+
+function renderObservations(student) {
+  const all = getStudentObservations(student);
+  const filtered =
+    state.obsFilter === "all"
+      ? all
+      : all.filter((item) => item.category === state.obsFilter);
+
+  els.obsList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    els.obsEmptyState.hidden = false;
+    return;
+  }
+
+  els.obsEmptyState.hidden = true;
+  for (const item of filtered) {
+    const card = document.createElement("article");
+    card.className = "obs-item";
+
+    const top = document.createElement("div");
+    top.className = "obs-item-top";
+
+    const badge = document.createElement("span");
+    badge.className = "category-badge";
+    badge.textContent = item.categoryLabel;
+
+    const meta = document.createElement("span");
+    meta.className = "obs-meta";
+    meta.textContent = `${item.date} · ${item.student_id}`;
+
+    top.append(badge, meta);
+
+    const p = document.createElement("p");
+    p.className = "obs-text";
+    p.textContent = item.text;
+
+    card.append(top, p);
+    els.obsList.appendChild(card);
+  }
+}
+
 function render() {
   const student = getSelectedStudent();
   if (!student) return;
@@ -446,6 +564,7 @@ function render() {
   }
 
   renderLearningProgress(student);
+  renderObservations(student);
 }
 
 async function init() {
@@ -479,6 +598,49 @@ async function init() {
   els.yearSelect.addEventListener("change", (e) => {
     state.year = Number(e.target.value);
     render();
+  });
+
+  els.obsFilter.addEventListener("change", (e) => {
+    state.obsFilter = e.target.value;
+    const student = getSelectedStudent();
+    if (student) renderObservations(student);
+  });
+
+  els.obsForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const student = getSelectedStudent();
+    if (!student) return;
+
+    try {
+      const current = getStudentObservations(student);
+      const updated = addObservation(current, {
+        student_id: student.student_id,
+        date: els.obsDate.value,
+        category: els.obsCategory.value,
+        text: els.obsText.value,
+      });
+
+      state.observationsByStudent.set(student.student_id, updated);
+      const newest = updated.find(
+        (item) =>
+          item.date === els.obsDate.value &&
+          item.category === els.obsCategory.value &&
+          item.text === els.obsText.value.trim()
+      );
+      if (newest) {
+        saveCustomObservation(student.student_id, newest);
+      }
+
+      els.obsText.value = "";
+      els.obsFeedback.hidden = false;
+      els.obsFeedback.className = "form-feedback success";
+      els.obsFeedback.textContent = `Saved ${els.obsCategory.options[els.obsCategory.selectedIndex].text} observation for ${student.student_id}.`;
+      renderObservations(student);
+    } catch (err) {
+      els.obsFeedback.hidden = false;
+      els.obsFeedback.className = "form-feedback error";
+      els.obsFeedback.textContent = err.message;
+    }
   });
 
   render();
