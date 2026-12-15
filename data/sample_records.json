@@ -149,6 +149,12 @@
           }
         }
       ]
+    },
+    {
+      "student_id": "STU-SIM-003",
+      "centre_label": "Centre-East-Demo",
+      "attendance_dates": [],
+      "assessments": []
     }
   ]
 }

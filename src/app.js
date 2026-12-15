@@ -75,6 +75,12 @@ const FALLBACK_RECORDS = [
       },
     ],
   },
+  {
+    student_id: "STU-SIM-003",
+    centre_label: "Centre-East-Demo",
+    attendance_dates: [],
+    assessments: [],
+  },
 ];
 
 const state = {
@@ -113,6 +119,7 @@ const els = {
   yearlyTableFoot: document.getElementById("yearly-table-foot"),
   learningEmptyState: document.getElementById("learning-empty-state"),
   learningContent: document.getElementById("learning-content"),
+  singleAssessmentNote: document.getElementById("single-assessment-note"),
   startingEndingBody: document.getElementById("starting-ending-body"),
   periodicResultsList: document.getElementById("periodic-results-list"),
   obsForm: document.getElementById("observation-form"),
@@ -122,6 +129,8 @@ const els = {
   obsFeedback: document.getElementById("obs-feedback"),
   obsFilter: document.getElementById("obs-filter"),
   obsEmptyState: document.getElementById("obs-empty-state"),
+  obsEmptyTitle: document.getElementById("obs-empty-title"),
+  obsEmptyMessage: document.getElementById("obs-empty-message"),
   obsList: document.getElementById("obs-list"),
 };
 
@@ -204,7 +213,8 @@ function updateSummaryCards(summary) {
   els.statAttended.textContent = String(summary.attended);
   els.statMissed.textContent = String(summary.missed);
   els.statTotal.textContent = String(summary.total);
-  els.statRate.textContent = `${summary.attendanceRate}%`;
+  els.statRate.textContent =
+    summary.total > 0 ? `${summary.attendanceRate}%` : "—";
 }
 
 function formatWeekday(isoDate) {
@@ -352,6 +362,7 @@ function renderLearningProgress(student) {
 
   els.learningEmptyState.hidden = true;
   els.learningContent.hidden = false;
+  els.singleAssessmentNote.hidden = progress.assessmentCount !== 1;
 
   els.startingEndingBody.innerHTML = "";
   for (const subj of progress.subjects) {
@@ -474,6 +485,15 @@ function renderObservations(student) {
 
   if (filtered.length === 0) {
     els.obsEmptyState.hidden = false;
+    if (all.length === 0) {
+      els.obsEmptyTitle.textContent = "No observations recorded yet";
+      els.obsEmptyMessage.textContent =
+        "This simulated student record has no saved observations. Use the form on the left to add one.";
+    } else {
+      els.obsEmptyTitle.textContent = "No observations match this filter";
+      els.obsEmptyMessage.textContent =
+        'Select "All Categories" or add a new observation using the form.';
+    }
     return;
   }
 
@@ -577,6 +597,7 @@ async function init() {
 
   els.studentSelect.addEventListener("change", (e) => {
     state.selectedStudentId = e.target.value;
+    els.obsFeedback.hidden = true;
     render();
   });
 

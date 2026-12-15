@@ -33,7 +33,15 @@
       </div>
     </section>
 
-    <section class="card attendance-card" aria-label="Attendance views">
+    <nav class="journey-nav card" aria-label="Student record sections">
+      <span class="journey-nav-label">Record Sections:</span>
+      <a href="#section-attendance">1. Attendance</a>
+      <a href="#section-learning">2. Learning Progress</a>
+      <a href="#section-observations">3. Educator Observations</a>
+      <a href="#section-assumptions">4. Assumptions &amp; Notes</a>
+    </nav>
+
+    <section id="section-attendance" class="card attendance-card" aria-label="Attendance views">
       <div class="controls-row">
         <div class="view-toggle" role="tablist" aria-label="Attendance view mode">
           <button
@@ -153,7 +161,7 @@
       </div>
     </section>
 
-    <section class="card learning-card" aria-label="Learning progress">
+    <section id="section-learning" class="card learning-card" aria-label="Learning progress">
       <div class="section-header">
         <div>
           <p class="eyebrow">Kannada &middot; English &middot; Mathematics</p>
@@ -175,6 +183,9 @@
       </div>
 
       <div id="learning-content">
+        <p id="single-assessment-note" class="single-note" hidden>
+          Only 1 assessment period is recorded for this student; starting and ending levels refer to the same assessment.
+        </p>
         <div class="subsection">
           <h3 class="panel-title">Starting vs. Ending Learning Levels</h3>
           <table class="data-table">
@@ -198,7 +209,7 @@
       </div>
     </section>
 
-    <section class="card observations-card" aria-label="Educator observations">
+    <section id="section-observations" class="card observations-card" aria-label="Educator observations">
       <div class="section-header">
         <div>
           <p class="eyebrow">Educator Notes</p>
@@ -250,13 +261,40 @@
           </div>
 
           <div id="obs-empty-state" class="empty-state" hidden>
-            <h3>No observations match this filter</h3>
-            <p>Select "All Categories" or add a new observation using the form.</p>
+            <h3 id="obs-empty-title">No observations match this filter</h3>
+            <p id="obs-empty-message">Select "All Categories" or add a new observation using the form.</p>
           </div>
 
           <div id="obs-list" class="obs-list"></div>
         </div>
       </div>
+    </section>
+
+    <section id="section-assumptions" class="card assumptions-card" aria-label="Assumptions and confirmation notes">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Prototype Scope &amp; Review</p>
+          <h2>Assumptions &amp; Items Needing Confirmation</h2>
+        </div>
+      </div>
+      <ul class="assumptions-list">
+        <li>
+          <strong>Subject level labels:</strong> Kannada, English, and Mathematics levels currently use
+          <code>[PLACEHOLDER]</code> labels and must be confirmed against SparkL's official curriculum tiers.
+        </li>
+        <li>
+          <strong>Assessment periods:</strong> Period names (e.g., <code>2026-Q1 (Baseline)</code>,
+          <code>2026-Q2 (Midline)</code>) are simulated and need staff confirmation on official term/cycle naming.
+        </li>
+        <li>
+          <strong>Educator observation rubric:</strong> Free-text observations are saved under the six brief
+          categories; whether staff also require a structured rating scale needs confirmation.
+        </li>
+        <li>
+          <strong>Attendance thresholds:</strong> Attendance rate is shown as a simple percentage of recorded
+          sessions (or <code>—</code> when no sessions exist); any target attendance threshold is not yet defined.
+        </li>
+      </ul>
     </section>
   </div>
 
