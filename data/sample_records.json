@@ -13,10 +13,18 @@
       "student_id": "STU-SIM-001",
       "centre_label": "Centre-North-Demo",
       "attendance_dates": [
+        { "date": "2025-12-15", "status": "present" },
+        { "date": "2025-12-16", "status": "present" },
+        { "date": "2025-12-17", "status": "absent" },
         { "date": "2026-01-05", "status": "present" },
         { "date": "2026-01-06", "status": "present" },
         { "date": "2026-01-07", "status": "absent" },
-        { "date": "2026-01-08", "status": "present" }
+        { "date": "2026-01-08", "status": "present" },
+        { "date": "2026-02-02", "status": "present" },
+        { "date": "2026-02-03", "status": "absent" },
+        { "date": "2026-02-04", "status": "absent" },
+        { "date": "2026-02-05", "status": "present" },
+        { "date": "2026-02-06", "status": "present" }
       ],
       "assessments": [
         {
@@ -95,10 +103,14 @@
       "student_id": "STU-SIM-002",
       "centre_label": "Centre-South-Demo",
       "attendance_dates": [
+        { "date": "2025-12-18", "status": "present" },
+        { "date": "2025-12-19", "status": "absent" },
         { "date": "2026-01-05", "status": "present" },
         { "date": "2026-01-06", "status": "absent" },
         { "date": "2026-01-07", "status": "present" },
-        { "date": "2026-01-08", "status": "present" }
+        { "date": "2026-01-08", "status": "present" },
+        { "date": "2026-02-09", "status": "present" },
+        { "date": "2026-02-10", "status": "present" }
       ],
       "assessments": [
         {
