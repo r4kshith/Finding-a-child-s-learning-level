@@ -152,6 +152,51 @@
         </table>
       </div>
     </section>
+
+    <section class="card learning-card" aria-label="Learning progress">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Kannada &middot; English &middot; Mathematics</p>
+          <h2>Learning Progress</h2>
+        </div>
+        <span class="placeholder-badge">
+          Placeholder labels &mdash; awaiting SparkL terminology confirmation
+        </span>
+      </div>
+
+      <p class="section-note">
+        Starting and ending levels are shown separately from periodic assessment results.
+        No skill grades or levels are inferred or calculated.
+      </p>
+
+      <div id="learning-empty-state" class="empty-state" hidden>
+        <h3>No assessment records available</h3>
+        <p>This simulated student record does not have any periodic assessments yet.</p>
+      </div>
+
+      <div id="learning-content">
+        <div class="subsection">
+          <h3 class="panel-title">Starting vs. Ending Learning Levels</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Starting Level</th>
+                <th>Starting Period / Date</th>
+                <th>Ending Level</th>
+                <th>Ending Period / Date</th>
+              </tr>
+            </thead>
+            <tbody id="starting-ending-body"></tbody>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <h3 class="panel-title">Periodic Assessment Results (By Period)</h3>
+          <div id="periodic-results-list" class="period-cards"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="src/app.js"></script>
