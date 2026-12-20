@@ -1,0 +1,670 @@
+import {
+  MONTH_NAMES,
+  getMonthlyAttendance,
+  getYearlyAttendance,
+} from "./attendance.js";
+import { SUBJECTS, getLearningProgress } from "./learningProgress.js";
+import {
+  OBSERVATION_CATEGORIES,
+  extractInitialObservations,
+  addObservation,
+} from "./observations.js";
+
+// Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
+const FALLBACK_RECORDS = [
+  {
+    student_id: "STU-SIM-001",
+    centre_label: "Centre-North-Demo",
+    attendance_dates: [
+      { date: "2025-12-15", status: "present" },
+      { date: "2025-12-16", status: "present" },
+      { date: "2025-12-17", status: "absent" },
+      { date: "2026-01-05", status: "present" },
+      { date: "2026-01-06", status: "present" },
+      { date: "2026-01-07", status: "absent" },
+      { date: "2026-01-08", status: "present" },
+      { date: "2026-02-02", status: "present" },
+      { date: "2026-02-03", status: "absent" },
+      { date: "2026-02-04", status: "absent" },
+      { date: "2026-02-05", status: "present" },
+      { date: "2026-02-06", status: "present" },
+    ],
+    assessments: [
+      {
+        assessment_period: "2026-Q1 (Baseline)",
+        assessed_on: "2026-01-10",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 1 - Letter Recognition",
+          english: "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+          mathematics: "[PLACEHOLDER] Level 2 - Basic Addition & Subtraction",
+        },
+      },
+      {
+        assessment_period: "2026-Q2 (Midline)",
+        assessed_on: "2026-04-12",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 2 - Simple Word Reading",
+          english: "[PLACEHOLDER] Level 2 - Sight Words",
+          mathematics: "[PLACEHOLDER] Level 3 - Two-Digit Operations",
+        },
+      },
+    ],
+  },
+  {
+    student_id: "STU-SIM-002",
+    centre_label: "Centre-South-Demo",
+    attendance_dates: [
+      { date: "2025-12-18", status: "present" },
+      { date: "2025-12-19", status: "absent" },
+      { date: "2026-01-05", status: "present" },
+      { date: "2026-01-06", status: "absent" },
+      { date: "2026-01-07", status: "present" },
+      { date: "2026-01-08", status: "present" },
+      { date: "2026-02-09", status: "present" },
+      { date: "2026-02-10", status: "present" },
+    ],
+    assessments: [
+      {
+        assessment_period: "2026-Q1 (Baseline)",
+        assessed_on: "2026-01-11",
+        subject_levels: {
+          kannada: "[PLACEHOLDER] Level 2 - Simple Word Reading",
+          english: "[PLACEHOLDER] Level 1 - Alphabet & Phonics",
+          mathematics: "[PLACEHOLDER] Level 1 - Number Sense (1-50)",
+        },
+      },
+    ],
+  },
+  {
+    student_id: "STU-SIM-003",
+    centre_label: "Centre-East-Demo",
+    attendance_dates: [],
+    assessments: [],
+  },
+];
+
+const state = {
+  records: [],
+  selectedStudentId: "",
+  viewMode: "monthly", // "monthly" | "yearly"
+  year: 2026,
+  month: 1, // 1-12
+  obsFilter: "all",
+  observationsByStudent: new Map(),
+};
+
+const els = {
+  studentSelect: document.getElementById("student-select"),
+  centreLabel: document.getElementById("centre-label"),
+  allTimeCount: document.getElementById("all-time-count"),
+  btnMonthly: document.getElementById("btn-monthly"),
+  btnYearly: document.getElementById("btn-yearly"),
+  monthControl: document.getElementById("month-control"),
+  monthSelect: document.getElementById("month-select"),
+  yearSelect: document.getElementById("year-select"),
+  periodTypeLabel: document.getElementById("period-type-label"),
+  selectedPeriodHeading: document.getElementById("selected-period-heading"),
+  statAttended: document.getElementById("stat-attended"),
+  statMissed: document.getElementById("stat-missed"),
+  statTotal: document.getElementById("stat-total"),
+  statRate: document.getElementById("stat-rate"),
+  emptyState: document.getElementById("empty-state"),
+  emptyTitle: document.getElementById("empty-title"),
+  emptyMessage: document.getElementById("empty-message"),
+  monthlyView: document.getElementById("monthly-view"),
+  yearlyView: document.getElementById("yearly-view"),
+  calendarGrid: document.getElementById("calendar-grid"),
+  monthlyTableBody: document.getElementById("monthly-table-body"),
+  yearlyTableBody: document.getElementById("yearly-table-body"),
+  yearlyTableFoot: document.getElementById("yearly-table-foot"),
+  learningEmptyState: document.getElementById("learning-empty-state"),
+  learningContent: document.getElementById("learning-content"),
+  singleAssessmentNote: document.getElementById("single-assessment-note"),
+  startingEndingBody: document.getElementById("starting-ending-body"),
+  periodicResultsList: document.getElementById("periodic-results-list"),
+  obsForm: document.getElementById("observation-form"),
+  obsCategory: document.getElementById("obs-category"),
+  obsDate: document.getElementById("obs-date"),
+  obsText: document.getElementById("obs-text"),
+  obsFeedback: document.getElementById("obs-feedback"),
+  obsFilter: document.getElementById("obs-filter"),
+  obsEmptyState: document.getElementById("obs-empty-state"),
+  obsEmptyTitle: document.getElementById("obs-empty-title"),
+  obsEmptyMessage: document.getElementById("obs-empty-message"),
+  obsList: document.getElementById("obs-list"),
+};
+
+async function loadRecords() {
+  try {
+    const response = await fetch("./data/sample_records.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json = await response.json();
+    if (Array.isArray(json.records) && json.records.length > 0) {
+      return json.records;
+    }
+  } catch {
+    // Fall back to embedded simulated records when opened without an HTTP server.
+  }
+  return FALLBACK_RECORDS;
+}
+
+function getSelectedStudent() {
+  return (
+    state.records.find((r) => r.student_id === state.selectedStudentId) ||
+    state.records[0]
+  );
+}
+
+function populateControls() {
+  els.studentSelect.innerHTML = "";
+  for (const rec of state.records) {
+    const opt = document.createElement("option");
+    opt.value = rec.student_id;
+    opt.textContent = `${rec.student_id} (${rec.centre_label})`;
+    els.studentSelect.appendChild(opt);
+  }
+  els.studentSelect.value = state.selectedStudentId;
+
+  els.monthSelect.innerHTML = "";
+  MONTH_NAMES.forEach((name, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx + 1);
+    opt.textContent = name;
+    els.monthSelect.appendChild(opt);
+  });
+  els.monthSelect.value = String(state.month);
+
+  // Include 2024 so users can easily inspect the empty state alongside 2025 & 2026.
+  const years = [2026, 2025, 2024];
+  els.yearSelect.innerHTML = "";
+  for (const y of years) {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    els.yearSelect.appendChild(opt);
+  }
+  els.yearSelect.value = String(state.year);
+
+  els.obsCategory.innerHTML = "";
+  els.obsFilter.innerHTML = "";
+  const allOpt = document.createElement("option");
+  allOpt.value = "all";
+  allOpt.textContent = "All Categories";
+  els.obsFilter.appendChild(allOpt);
+
+  for (const { key, label } of OBSERVATION_CATEGORIES) {
+    const formOpt = document.createElement("option");
+    formOpt.value = key;
+    formOpt.textContent = label;
+    els.obsCategory.appendChild(formOpt);
+
+    const filterOpt = document.createElement("option");
+    filterOpt.value = key;
+    filterOpt.textContent = label;
+    els.obsFilter.appendChild(filterOpt);
+  }
+
+  if (!els.obsDate.value) {
+    els.obsDate.value = new Date().toISOString().slice(0, 10);
+  }
+}
+
+function updateSummaryCards(summary) {
+  els.statAttended.textContent = String(summary.attended);
+  els.statMissed.textContent = String(summary.missed);
+  els.statTotal.textContent = String(summary.total);
+  els.statRate.textContent =
+    summary.total > 0 ? `${summary.attendanceRate}%` : "—";
+}
+
+function formatWeekday(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+}
+
+function renderCalendarGrid(year, month, entries) {
+  els.calendarGrid.innerHTML = "";
+  const statusByDay = new Map();
+  for (const entry of entries) {
+    const day = Number(entry.date.split("-")[2]);
+    statusByDay.set(day, entry.status);
+  }
+
+  // Monday = 0 .. Sunday = 6
+  const firstDayUtc = new Date(Date.UTC(year, month - 1, 1));
+  const startOffset = (firstDayUtc.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+  for (let i = 0; i < startOffset; i += 1) {
+    const blank = document.createElement("div");
+    blank.className = "cal-cell empty";
+    els.calendarGrid.appendChild(blank);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const cell = document.createElement("div");
+    const status = statusByDay.get(day);
+    cell.className = status ? `cal-cell ${status}` : "cal-cell";
+
+    const dayNum = document.createElement("span");
+    dayNum.textContent = String(day);
+    cell.appendChild(dayNum);
+
+    if (status) {
+      const tag = document.createElement("span");
+      tag.className = "cal-status";
+      tag.textContent = status === "present" ? "Attended" : "Missed";
+      cell.appendChild(tag);
+    }
+
+    els.calendarGrid.appendChild(cell);
+  }
+}
+
+function renderMonthlyTable(entries) {
+  els.monthlyTableBody.innerHTML = "";
+  for (const entry of entries) {
+    const tr = document.createElement("tr");
+
+    const tdDate = document.createElement("td");
+    tdDate.textContent = entry.date;
+
+    const tdDay = document.createElement("td");
+    tdDay.textContent = formatWeekday(entry.date);
+
+    const tdStatus = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = `status-pill ${entry.status}`;
+    pill.textContent = entry.status === "present" ? "Attended" : "Missed";
+    tdStatus.appendChild(pill);
+
+    tr.append(tdDate, tdDay, tdStatus);
+    els.monthlyTableBody.appendChild(tr);
+  }
+}
+
+function renderYearlyTable(yearly) {
+  els.yearlyTableBody.innerHTML = "";
+  els.yearlyTableFoot.innerHTML = "";
+
+  for (const m of yearly.months) {
+    const tr = document.createElement("tr");
+
+    const tdMonth = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "month-link-btn";
+    btn.textContent = m.name;
+    btn.addEventListener("click", () => {
+      state.viewMode = "monthly";
+      state.month = m.month;
+      els.monthSelect.value = String(m.month);
+      render();
+    });
+    tdMonth.appendChild(btn);
+
+    const tdAttended = document.createElement("td");
+    tdAttended.textContent = String(m.summary.attended);
+
+    const tdMissed = document.createElement("td");
+    tdMissed.textContent = String(m.summary.missed);
+
+    const tdTotal = document.createElement("td");
+    tdTotal.textContent = String(m.summary.total);
+
+    const tdRate = document.createElement("td");
+    tdRate.textContent = m.summary.total > 0 ? `${m.summary.attendanceRate}%` : "—";
+
+    const tdVisual = document.createElement("td");
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    if (m.summary.total > 0) {
+      const presentPct = (m.summary.attended / m.summary.total) * 100;
+      const missedPct = 100 - presentPct;
+
+      const barPresent = document.createElement("div");
+      barPresent.className = "bar-present";
+      barPresent.style.width = `${presentPct}%`;
+
+      const barAbsent = document.createElement("div");
+      barAbsent.className = "bar-absent";
+      barAbsent.style.width = `${missedPct}%`;
+
+      track.append(barPresent, barAbsent);
+    }
+    tdVisual.appendChild(track);
+
+    tr.append(tdMonth, tdAttended, tdMissed, tdTotal, tdRate, tdVisual);
+    els.yearlyTableBody.appendChild(tr);
+  }
+
+  const footRow = document.createElement("tr");
+  footRow.innerHTML = `
+    <td>Yearly Total (${yearly.label})</td>
+    <td>${yearly.summary.attended}</td>
+    <td>${yearly.summary.missed}</td>
+    <td>${yearly.summary.total}</td>
+    <td>${yearly.summary.attendanceRate}%</td>
+    <td></td>
+  `;
+  els.yearlyTableFoot.appendChild(footRow);
+}
+
+function renderLearningProgress(student) {
+  const progress = getLearningProgress(student.assessments);
+
+  if (!progress.hasAssessments) {
+    els.learningEmptyState.hidden = false;
+    els.learningContent.hidden = true;
+    return;
+  }
+
+  els.learningEmptyState.hidden = true;
+  els.learningContent.hidden = false;
+  els.singleAssessmentNote.hidden = progress.assessmentCount !== 1;
+
+  els.startingEndingBody.innerHTML = "";
+  for (const subj of progress.subjects) {
+    const tr = document.createElement("tr");
+
+    const tdSubject = document.createElement("td");
+    const strongSubj = document.createElement("strong");
+    strongSubj.textContent = subj.label;
+    tdSubject.appendChild(strongSubj);
+
+    const tdStartLevel = document.createElement("td");
+    const startPill = document.createElement("span");
+    startPill.className = "level-pill";
+    startPill.textContent = subj.starting.level;
+    tdStartLevel.appendChild(startPill);
+
+    const tdStartMeta = document.createElement("td");
+    tdStartMeta.textContent = subj.starting.period;
+    const startDate = document.createElement("span");
+    startDate.className = "period-meta";
+    startDate.textContent = `Assessed: ${subj.starting.assessedOn}`;
+    tdStartMeta.appendChild(startDate);
+
+    const tdEndLevel = document.createElement("td");
+    const endPill = document.createElement("span");
+    endPill.className = "level-pill";
+    endPill.textContent = subj.ending.level;
+    tdEndLevel.appendChild(endPill);
+
+    const tdEndMeta = document.createElement("td");
+    tdEndMeta.textContent = subj.ending.period;
+    const endDate = document.createElement("span");
+    endDate.className = "period-meta";
+    endDate.textContent = `Assessed: ${subj.ending.assessedOn}`;
+    tdEndMeta.appendChild(endDate);
+
+    tr.append(tdSubject, tdStartLevel, tdStartMeta, tdEndLevel, tdEndMeta);
+    els.startingEndingBody.appendChild(tr);
+  }
+
+  els.periodicResultsList.innerHTML = "";
+  for (const period of progress.periods) {
+    const card = document.createElement("div");
+    card.className = "period-card";
+
+    const header = document.createElement("div");
+    header.className = "period-card-header";
+    const title = document.createElement("strong");
+    title.textContent = period.assessment_period;
+    const dateSpan = document.createElement("span");
+    dateSpan.className = "period-date";
+    dateSpan.textContent = period.assessed_on;
+    header.append(title, dateSpan);
+
+    const list = document.createElement("ul");
+    list.className = "subject-list";
+    for (const { key, label } of SUBJECTS) {
+      const li = document.createElement("li");
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "subject-name";
+      nameSpan.textContent = label;
+      const valSpan = document.createElement("span");
+      valSpan.textContent = period.subject_levels[key];
+      li.append(nameSpan, valSpan);
+      list.appendChild(li);
+    }
+
+    card.append(header, list);
+    els.periodicResultsList.appendChild(card);
+  }
+}
+
+function getStorageKey(studentId) {
+  return `sparkl_sim_observations_${studentId}`;
+}
+
+function getStudentObservations(student) {
+  if (state.observationsByStudent.has(student.student_id)) {
+    return state.observationsByStudent.get(student.student_id);
+  }
+
+  let saved = [];
+  try {
+    const raw = localStorage.getItem(getStorageKey(student.student_id));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) saved = parsed;
+    }
+  } catch {
+    // Ignore storage errors if unavailable.
+  }
+
+  const initial = extractInitialObservations(student);
+  const combined = [...saved, ...initial].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+  state.observationsByStudent.set(student.student_id, combined);
+  return combined;
+}
+
+function saveCustomObservation(studentId, entry) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(studentId));
+    const existing = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(existing) ? [entry, ...existing] : [entry];
+    localStorage.setItem(getStorageKey(studentId), JSON.stringify(next));
+  } catch {
+    // Ignore storage errors if unavailable.
+  }
+}
+
+function renderObservations(student) {
+  const all = getStudentObservations(student);
+  const filtered =
+    state.obsFilter === "all"
+      ? all
+      : all.filter((item) => item.category === state.obsFilter);
+
+  els.obsList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    els.obsEmptyState.hidden = false;
+    if (all.length === 0) {
+      els.obsEmptyTitle.textContent = "No observations recorded yet";
+      els.obsEmptyMessage.textContent =
+        "This simulated student record has no saved observations. Use the form on the left to add one.";
+    } else {
+      els.obsEmptyTitle.textContent = "No observations match this filter";
+      els.obsEmptyMessage.textContent =
+        'Select "All Categories" or add a new observation using the form.';
+    }
+    return;
+  }
+
+  els.obsEmptyState.hidden = true;
+  for (const item of filtered) {
+    const card = document.createElement("article");
+    card.className = "obs-item";
+
+    const top = document.createElement("div");
+    top.className = "obs-item-top";
+
+    const badge = document.createElement("span");
+    badge.className = "category-badge";
+    badge.textContent = item.categoryLabel;
+
+    const meta = document.createElement("span");
+    meta.className = "obs-meta";
+    meta.textContent = `${item.date} · ${item.student_id}`;
+
+    top.append(badge, meta);
+
+    const p = document.createElement("p");
+    p.className = "obs-text";
+    p.textContent = item.text;
+
+    card.append(top, p);
+    els.obsList.appendChild(card);
+  }
+}
+
+function render() {
+  const student = getSelectedStudent();
+  if (!student) return;
+
+  els.centreLabel.textContent = student.centre_label;
+  els.allTimeCount.textContent = String((student.attendance_dates || []).length);
+
+  const isMonthly = state.viewMode === "monthly";
+  els.btnMonthly.classList.toggle("active", isMonthly);
+  els.btnMonthly.setAttribute("aria-selected", String(isMonthly));
+  els.btnYearly.classList.toggle("active", !isMonthly);
+  els.btnYearly.setAttribute("aria-selected", String(!isMonthly));
+  els.monthControl.hidden = !isMonthly;
+
+  if (isMonthly) {
+    const monthly = getMonthlyAttendance(
+      student.attendance_dates,
+      state.year,
+      state.month
+    );
+    els.periodTypeLabel.textContent = "Selected Month";
+    els.selectedPeriodHeading.textContent = monthly.label;
+    updateSummaryCards(monthly.summary);
+
+    if (monthly.entries.length === 0) {
+      els.emptyState.hidden = false;
+      els.monthlyView.hidden = true;
+      els.yearlyView.hidden = true;
+      els.emptyTitle.textContent = `No attendance entries for ${monthly.label}`;
+      els.emptyMessage.textContent =
+        "Try selecting another month (such as January 2026, February 2026, or December 2025) or switch to Yearly View.";
+    } else {
+      els.emptyState.hidden = true;
+      els.monthlyView.hidden = false;
+      els.yearlyView.hidden = true;
+      renderCalendarGrid(state.year, state.month, monthly.entries);
+      renderMonthlyTable(monthly.entries);
+    }
+  } else {
+    const yearly = getYearlyAttendance(student.attendance_dates, state.year);
+    els.periodTypeLabel.textContent = "Selected Year";
+    els.selectedPeriodHeading.textContent = yearly.label;
+    updateSummaryCards(yearly.summary);
+
+    if (yearly.entries.length === 0) {
+      els.emptyState.hidden = false;
+      els.monthlyView.hidden = true;
+      els.yearlyView.hidden = true;
+      els.emptyTitle.textContent = `No attendance entries for ${yearly.label}`;
+      els.emptyMessage.textContent =
+        "No sessions are recorded for this year. Try selecting 2026 or 2025 to view simulated attendance records.";
+    } else {
+      els.emptyState.hidden = true;
+      els.monthlyView.hidden = true;
+      els.yearlyView.hidden = false;
+      renderYearlyTable(yearly);
+    }
+  }
+
+  renderLearningProgress(student);
+  renderObservations(student);
+}
+
+async function init() {
+  state.records = await loadRecords();
+  if (state.records.length > 0) {
+    state.selectedStudentId = state.records[0].student_id;
+  }
+
+  populateControls();
+
+  els.studentSelect.addEventListener("change", (e) => {
+    state.selectedStudentId = e.target.value;
+    els.obsFeedback.hidden = true;
+    render();
+  });
+
+  els.btnMonthly.addEventListener("click", () => {
+    state.viewMode = "monthly";
+    render();
+  });
+
+  els.btnYearly.addEventListener("click", () => {
+    state.viewMode = "yearly";
+    render();
+  });
+
+  els.monthSelect.addEventListener("change", (e) => {
+    state.month = Number(e.target.value);
+    render();
+  });
+
+  els.yearSelect.addEventListener("change", (e) => {
+    state.year = Number(e.target.value);
+    render();
+  });
+
+  els.obsFilter.addEventListener("change", (e) => {
+    state.obsFilter = e.target.value;
+    const student = getSelectedStudent();
+    if (student) renderObservations(student);
+  });
+
+  els.obsForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const student = getSelectedStudent();
+    if (!student) return;
+
+    try {
+      const current = getStudentObservations(student);
+      const updated = addObservation(current, {
+        student_id: student.student_id,
+        date: els.obsDate.value,
+        category: els.obsCategory.value,
+        text: els.obsText.value,
+      });
+
+      state.observationsByStudent.set(student.student_id, updated);
+      const newest = updated.find(
+        (item) =>
+          item.date === els.obsDate.value &&
+          item.category === els.obsCategory.value &&
+          item.text === els.obsText.value.trim()
+      );
+      if (newest) {
+        saveCustomObservation(student.student_id, newest);
+      }
+
+      els.obsText.value = "";
+      els.obsFeedback.hidden = false;
+      els.obsFeedback.className = "form-feedback success";
+      els.obsFeedback.textContent = `Saved ${els.obsCategory.options[els.obsCategory.selectedIndex].text} observation for ${student.student_id}.`;
+      renderObservations(student);
+    } catch (err) {
+      els.obsFeedback.hidden = false;
+      els.obsFeedback.className = "form-feedback error";
+      els.obsFeedback.textContent = err.message;
+    }
+  });
+
+  render();
+}
+
+init();
