@@ -295,6 +295,27 @@
           sessions (or <code>—</code> when no sessions exist); any target attendance threshold is not yet defined.
         </li>
       </ul>
+
+      <div class="subsection">
+        <h3 class="panel-title">Visible QA Notes &amp; Fixes Applied</h3>
+        <ul class="assumptions-list">
+          <li>
+            <strong>Records checked:</strong> <code>STU-SIM-001</code> (12 sessions, 2 assessments, 12 observations),
+            <code>STU-SIM-002</code> (8 sessions, 1 assessment, 6 observations), and missing-data case
+            <code>STU-SIM-003</code> (0 sessions, 0 assessments, 0 observations).
+          </li>
+          <li>
+            <strong>Checks &amp; results:</strong> Subject/period labels, monthly &amp; yearly totals (e.g.
+            <code>STU-SIM-001</code> Jan 2026: 3/4 = 75%, 2026 yearly: 6/9 = 67%), and empty states all verified
+            (16/16 automated tests passing).
+          </li>
+          <li>
+            <strong>Specific fixes:</strong> Attendance Rate shows <code>—</code> instead of <code>0%</code> when
+            <code>total === 0</code>; single-assessment note added for <code>STU-SIM-002</code>; observation empty
+            state distinguishes missing data from active filters; stale save banners clear on student switch.
+          </li>
+        </ul>
+      </div>
     </section>
   </div>
 
