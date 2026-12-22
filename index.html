@@ -38,7 +38,8 @@
       <a href="#section-attendance">1. Attendance</a>
       <a href="#section-learning">2. Learning Progress</a>
       <a href="#section-observations">3. Educator Observations</a>
-      <a href="#section-assumptions">4. Assumptions &amp; Notes</a>
+      <a href="#section-educators">4. Educator Monitoring</a>
+      <a href="#section-assumptions">5. Assumptions &amp; Notes</a>
     </nav>
 
     <section id="section-attendance" class="card attendance-card" aria-label="Attendance views">
@@ -268,6 +269,38 @@
           <div id="obs-list" class="obs-list"></div>
         </div>
       </div>
+    </section>
+
+    <section id="section-educators" class="card educators-card" aria-label="Educator monitoring">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Educator View</p>
+          <h2>Educator Monitoring</h2>
+        </div>
+        <span class="sim-badge">Simulated Educator Records &middot; No Real Personal Data</span>
+      </div>
+
+      <p class="section-note">
+        Displays the five monitoring fields using clearly labelled <code>[PLACEHOLDER]</code> entries.
+        No SparkL results are invented and no real educator details are used.
+      </p>
+
+      <div class="educator-bar">
+        <div class="control-group">
+          <label for="educator-select">Educator ID</label>
+          <select id="educator-select"></select>
+        </div>
+        <div class="student-meta">
+          <span class="meta-label">Centre</span>
+          <strong id="educator-centre">—</strong>
+        </div>
+        <div class="student-meta">
+          <span class="meta-label">Review Period</span>
+          <strong id="educator-period">—</strong>
+        </div>
+      </div>
+
+      <div id="educator-fields-grid" class="educator-fields-grid"></div>
     </section>
 
     <section id="section-assumptions" class="card assumptions-card" aria-label="Assumptions and confirmation notes">
