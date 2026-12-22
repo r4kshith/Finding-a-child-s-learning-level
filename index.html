@@ -281,26 +281,75 @@
       </div>
 
       <p class="section-note">
-        Displays the five monitoring fields using clearly labelled <code>[PLACEHOLDER]</code> entries.
-        No SparkL results are invented and no real educator details are used.
+        Browse the simulated educator list and select a profile to view the five monitoring fields.
+        Values are clearly marked as simulated; no rankings, scores, or performance judgements are added.
       </p>
 
-      <div class="educator-bar">
-        <div class="control-group">
-          <label for="educator-select">Educator ID</label>
-          <select id="educator-select"></select>
-        </div>
-        <div class="student-meta">
-          <span class="meta-label">Centre</span>
-          <strong id="educator-centre">—</strong>
-        </div>
-        <div class="student-meta">
-          <span class="meta-label">Review Period</span>
-          <strong id="educator-period">—</strong>
+      <div class="educator-nav-row">
+        <div class="view-toggle" role="tablist" aria-label="Educator view mode">
+          <button
+            id="btn-edu-list"
+            class="toggle-btn active"
+            role="tab"
+            aria-selected="true"
+            type="button"
+          >
+            Educator List
+          </button>
+          <button
+            id="btn-edu-detail"
+            class="toggle-btn"
+            role="tab"
+            aria-selected="false"
+            type="button"
+          >
+            Profile Detail
+          </button>
         </div>
       </div>
 
-      <div id="educator-fields-grid" class="educator-fields-grid"></div>
+      <div id="educator-list-view">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Educator ID</th>
+              <th>Centre</th>
+              <th>Review Period</th>
+              <th>Data Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="educator-list-body"></tbody>
+        </table>
+      </div>
+
+      <div id="educator-detail-view" hidden>
+        <div class="educator-bar">
+          <button id="btn-back-to-edu-list" type="button" class="secondary-btn">
+            &larr; Back to Educator List
+          </button>
+          <div class="control-group">
+            <label for="educator-select">Educator ID</label>
+            <select id="educator-select"></select>
+          </div>
+          <div class="student-meta">
+            <span class="meta-label">Centre</span>
+            <strong id="educator-centre">—</strong>
+          </div>
+          <div class="student-meta">
+            <span class="meta-label">Review Period</span>
+            <strong id="educator-period">—</strong>
+          </div>
+        </div>
+
+        <p class="section-note" style="margin-bottom: 12px;">
+          Profile fields shown (simulated values only; no rankings, scores, or performance judgements):
+          Educator Attendance, Language Proficiency, Teaching Creativity, Quality of Documentation,
+          and Achievement of Learning Targets.
+        </p>
+
+        <div id="educator-fields-grid" class="educator-fields-grid"></div>
+      </div>
     </section>
 
     <section id="section-assumptions" class="card assumptions-card" aria-label="Assumptions and confirmation notes">
