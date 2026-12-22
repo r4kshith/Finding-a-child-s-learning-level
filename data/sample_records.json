@@ -156,5 +156,71 @@
       "attendance_dates": [],
       "assessments": []
     }
+  ],
+  "educators": [
+    {
+      "educator_id": "EDU-SIM-001",
+      "centre_label": "Centre-North-Demo",
+      "review_period": "2026-Q1 (Simulated)",
+      "educator_attendance": {
+        "attended_sessions": 22,
+        "total_sessions": 24,
+        "label": "[PLACEHOLDER] 22 of 24 sessions (92%)",
+        "notes": "Simulated attendance entry for layout check."
+      },
+      "language_proficiency": {
+        "rating": "[PLACEHOLDER] Proficient",
+        "notes": "Facilitates sessions clearly in Kannada and introductory English."
+      },
+      "teaching_creativity": {
+        "rating": "[PLACEHOLDER] Developing",
+        "notes": "Uses story cards and counting manipulatives during group activities."
+      },
+      "quality_of_documentation": {
+        "rating": "[PLACEHOLDER] Proficient",
+        "notes": "Keeps dated attendance and observation entries up to date."
+      },
+      "achievement_of_learning_targets": {
+        "rating": "[PLACEHOLDER] On Track",
+        "notes": "Placeholder status; awaiting SparkL target definitions."
+      }
+    },
+    {
+      "educator_id": "EDU-SIM-002",
+      "centre_label": "Centre-South-Demo",
+      "review_period": "2026-Q1 (Simulated)",
+      "educator_attendance": {
+        "attended_sessions": 19,
+        "total_sessions": 24,
+        "label": "[PLACEHOLDER] 19 of 24 sessions (79%)",
+        "notes": "Simulated attendance entry with planned leave."
+      },
+      "language_proficiency": {
+        "rating": "[PLACEHOLDER] Developing",
+        "notes": "Strong oral Kannada instruction; building English phrasing."
+      },
+      "teaching_creativity": {
+        "rating": "[PLACEHOLDER] Proficient",
+        "notes": "Designs paired reading games and visual number puzzles."
+      },
+      "quality_of_documentation": {
+        "rating": "[PLACEHOLDER] Developing",
+        "notes": "Records weekly summaries; occasional delays in observation notes."
+      },
+      "achievement_of_learning_targets": {
+        "rating": "[PLACEHOLDER] Needs Confirmation",
+        "notes": "Placeholder status; awaiting SparkL target definitions."
+      }
+    },
+    {
+      "educator_id": "EDU-SIM-003",
+      "centre_label": "Centre-East-Demo",
+      "review_period": "2026-Q1 (Simulated)",
+      "educator_attendance": null,
+      "language_proficiency": null,
+      "teaching_creativity": null,
+      "quality_of_documentation": null,
+      "achievement_of_learning_targets": null
+    }
   ]
 }

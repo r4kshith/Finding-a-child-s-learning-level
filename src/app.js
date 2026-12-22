@@ -9,6 +9,7 @@ import {
   extractInitialObservations,
   addObservation,
 } from "./observations.js";
+import { getEducatorMonitoringSummary } from "./educators.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -83,9 +84,78 @@ const FALLBACK_RECORDS = [
   },
 ];
 
+const FALLBACK_EDUCATORS = [
+  {
+    educator_id: "EDU-SIM-001",
+    centre_label: "Centre-North-Demo",
+    review_period: "2026-Q1 (Simulated)",
+    educator_attendance: {
+      attended_sessions: 22,
+      total_sessions: 24,
+      label: "[PLACEHOLDER] 22 of 24 sessions (92%)",
+      notes: "Simulated attendance entry for layout check.",
+    },
+    language_proficiency: {
+      rating: "[PLACEHOLDER] Proficient",
+      notes: "Facilitates sessions clearly in Kannada and introductory English.",
+    },
+    teaching_creativity: {
+      rating: "[PLACEHOLDER] Developing",
+      notes: "Uses story cards and counting manipulatives during group activities.",
+    },
+    quality_of_documentation: {
+      rating: "[PLACEHOLDER] Proficient",
+      notes: "Keeps dated attendance and observation entries up to date.",
+    },
+    achievement_of_learning_targets: {
+      rating: "[PLACEHOLDER] On Track",
+      notes: "Placeholder status; awaiting SparkL target definitions.",
+    },
+  },
+  {
+    educator_id: "EDU-SIM-002",
+    centre_label: "Centre-South-Demo",
+    review_period: "2026-Q1 (Simulated)",
+    educator_attendance: {
+      attended_sessions: 19,
+      total_sessions: 24,
+      label: "[PLACEHOLDER] 19 of 24 sessions (79%)",
+      notes: "Simulated attendance entry with planned leave.",
+    },
+    language_proficiency: {
+      rating: "[PLACEHOLDER] Developing",
+      notes: "Strong oral Kannada instruction; building English phrasing.",
+    },
+    teaching_creativity: {
+      rating: "[PLACEHOLDER] Proficient",
+      notes: "Designs paired reading games and visual number puzzles.",
+    },
+    quality_of_documentation: {
+      rating: "[PLACEHOLDER] Developing",
+      notes: "Records weekly summaries; occasional delays in observation notes.",
+    },
+    achievement_of_learning_targets: {
+      rating: "[PLACEHOLDER] Needs Confirmation",
+      notes: "Placeholder status; awaiting SparkL target definitions.",
+    },
+  },
+  {
+    educator_id: "EDU-SIM-003",
+    centre_label: "Centre-East-Demo",
+    review_period: "2026-Q1 (Simulated)",
+    educator_attendance: null,
+    language_proficiency: null,
+    teaching_creativity: null,
+    quality_of_documentation: null,
+    achievement_of_learning_targets: null,
+  },
+];
+
 const state = {
   records: [],
+  educators: [],
   selectedStudentId: "",
+  selectedEducatorId: "",
   viewMode: "monthly", // "monthly" | "yearly"
   year: 2026,
   month: 1, // 1-12
@@ -132,20 +202,30 @@ const els = {
   obsEmptyTitle: document.getElementById("obs-empty-title"),
   obsEmptyMessage: document.getElementById("obs-empty-message"),
   obsList: document.getElementById("obs-list"),
+  educatorSelect: document.getElementById("educator-select"),
+  educatorCentre: document.getElementById("educator-centre"),
+  educatorPeriod: document.getElementById("educator-period"),
+  educatorFieldsGrid: document.getElementById("educator-fields-grid"),
 };
 
-async function loadRecords() {
+async function loadSampleData() {
   try {
     const response = await fetch("./data/sample_records.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const json = await response.json();
-    if (Array.isArray(json.records) && json.records.length > 0) {
-      return json.records;
-    }
+    const records =
+      Array.isArray(json.records) && json.records.length > 0
+        ? json.records
+        : FALLBACK_RECORDS;
+    const educators =
+      Array.isArray(json.educators) && json.educators.length > 0
+        ? json.educators
+        : FALLBACK_EDUCATORS;
+    return { records, educators };
   } catch {
     // Fall back to embedded simulated records when opened without an HTTP server.
   }
-  return FALLBACK_RECORDS;
+  return { records: FALLBACK_RECORDS, educators: FALLBACK_EDUCATORS };
 }
 
 function getSelectedStudent() {
@@ -207,6 +287,15 @@ function populateControls() {
   if (!els.obsDate.value) {
     els.obsDate.value = new Date().toISOString().slice(0, 10);
   }
+
+  els.educatorSelect.innerHTML = "";
+  for (const edu of state.educators) {
+    const opt = document.createElement("option");
+    opt.value = edu.educator_id;
+    opt.textContent = `${edu.educator_id} (${edu.centre_label})`;
+    els.educatorSelect.appendChild(opt);
+  }
+  els.educatorSelect.value = state.selectedEducatorId;
 }
 
 function updateSummaryCards(summary) {
@@ -524,6 +613,39 @@ function renderObservations(student) {
   }
 }
 
+function renderEducatorMonitoring() {
+  const educator =
+    state.educators.find((e) => e.educator_id === state.selectedEducatorId) ||
+    state.educators[0];
+  const summary = getEducatorMonitoringSummary(educator);
+
+  els.educatorCentre.textContent = summary.centre_label || "—";
+  els.educatorPeriod.textContent = summary.review_period || "—";
+  els.educatorFieldsGrid.innerHTML = "";
+
+  for (const field of summary.fields) {
+    const card = document.createElement("article");
+    card.className = field.isMissing
+      ? "educator-field-card missing"
+      : "educator-field-card";
+
+    const label = document.createElement("span");
+    label.className = "educator-field-label";
+    label.textContent = field.label;
+
+    const value = document.createElement("strong");
+    value.className = "educator-field-value";
+    value.textContent = field.value;
+
+    const notes = document.createElement("p");
+    notes.className = "educator-field-notes";
+    notes.textContent = field.notes;
+
+    card.append(label, value, notes);
+    els.educatorFieldsGrid.appendChild(card);
+  }
+}
+
 function render() {
   const student = getSelectedStudent();
   if (!student) return;
@@ -585,12 +707,18 @@ function render() {
 
   renderLearningProgress(student);
   renderObservations(student);
+  renderEducatorMonitoring();
 }
 
 async function init() {
-  state.records = await loadRecords();
+  const loaded = await loadSampleData();
+  state.records = loaded.records;
+  state.educators = loaded.educators;
   if (state.records.length > 0) {
     state.selectedStudentId = state.records[0].student_id;
+  }
+  if (state.educators.length > 0) {
+    state.selectedEducatorId = state.educators[0].educator_id;
   }
 
   populateControls();
@@ -599,6 +727,11 @@ async function init() {
     state.selectedStudentId = e.target.value;
     els.obsFeedback.hidden = true;
     render();
+  });
+
+  els.educatorSelect.addEventListener("change", (e) => {
+    state.selectedEducatorId = e.target.value;
+    renderEducatorMonitoring();
   });
 
   els.btnMonthly.addEventListener("click", () => {
