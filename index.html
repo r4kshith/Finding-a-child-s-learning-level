@@ -31,6 +31,15 @@
         <span class="meta-label">All-Time Recorded Sessions</span>
         <strong id="all-time-count">0</strong>
       </div>
+      <div class="role-switch-box">
+        <div class="control-group">
+          <label for="role-select">Simulated Role (Prototype)</label>
+          <select id="role-select"></select>
+        </div>
+        <span id="role-status-note" class="role-note">
+          Prototype demonstration only &middot; Not production-secure
+        </span>
+      </div>
     </section>
 
     <nav class="journey-nav card" aria-label="Student record sections">
@@ -285,70 +294,77 @@
         Values are clearly marked as simulated; no rankings, scores, or performance judgements are added.
       </p>
 
-      <div class="educator-nav-row">
-        <div class="view-toggle" role="tablist" aria-label="Educator view mode">
-          <button
-            id="btn-edu-list"
-            class="toggle-btn active"
-            role="tab"
-            aria-selected="true"
-            type="button"
-          >
-            Educator List
-          </button>
-          <button
-            id="btn-edu-detail"
-            class="toggle-btn"
-            role="tab"
-            aria-selected="false"
-            type="button"
-          >
-            Profile Detail
-          </button>
-        </div>
+      <div id="educator-access-denied" class="access-denied-box" role="alert" hidden>
+        <h3>Access Restricted to Authorised Head</h3>
+        <p id="educator-denied-message"></p>
       </div>
 
-      <div id="educator-list-view">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Educator ID</th>
-              <th>Centre</th>
-              <th>Review Period</th>
-              <th>Data Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="educator-list-body"></tbody>
-        </table>
-      </div>
-
-      <div id="educator-detail-view" hidden>
-        <div class="educator-bar">
-          <button id="btn-back-to-edu-list" type="button" class="secondary-btn">
-            &larr; Back to Educator List
-          </button>
-          <div class="control-group">
-            <label for="educator-select">Educator ID</label>
-            <select id="educator-select"></select>
-          </div>
-          <div class="student-meta">
-            <span class="meta-label">Centre</span>
-            <strong id="educator-centre">—</strong>
-          </div>
-          <div class="student-meta">
-            <span class="meta-label">Review Period</span>
-            <strong id="educator-period">—</strong>
+      <div id="educator-authorized-content">
+        <div class="educator-nav-row">
+          <div class="view-toggle" role="tablist" aria-label="Educator view mode">
+            <button
+              id="btn-edu-list"
+              class="toggle-btn active"
+              role="tab"
+              aria-selected="true"
+              type="button"
+            >
+              Educator List
+            </button>
+            <button
+              id="btn-edu-detail"
+              class="toggle-btn"
+              role="tab"
+              aria-selected="false"
+              type="button"
+            >
+              Profile Detail
+            </button>
           </div>
         </div>
 
-        <p class="section-note" style="margin-bottom: 12px;">
-          Profile fields shown (simulated values only; no rankings, scores, or performance judgements):
-          Educator Attendance, Language Proficiency, Teaching Creativity, Quality of Documentation,
-          and Achievement of Learning Targets.
-        </p>
+        <div id="educator-list-view">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Educator ID</th>
+                <th>Centre</th>
+                <th>Review Period</th>
+                <th>Data Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="educator-list-body"></tbody>
+          </table>
+        </div>
 
-        <div id="educator-fields-grid" class="educator-fields-grid"></div>
+        <div id="educator-detail-view" hidden>
+          <div class="educator-bar">
+            <button id="btn-back-to-edu-list" type="button" class="secondary-btn">
+              &larr; Back to Educator List
+            </button>
+            <div class="control-group">
+              <label for="educator-select">Educator ID</label>
+              <select id="educator-select"></select>
+            </div>
+            <div class="student-meta">
+              <span class="meta-label">Centre</span>
+              <strong id="educator-centre">—</strong>
+            </div>
+            <div class="student-meta">
+              <span class="meta-label">Review Period</span>
+              <strong id="educator-period">—</strong>
+            </div>
+          </div>
+
+          <p class="section-note" style="margin-bottom: 12px;">
+            Profile fields shown (simulated values only; no rankings, scores, or performance judgements):
+            Educator Attendance, Language Proficiency, Teaching Creativity, Quality of Documentation,
+            and Achievement of Learning Targets.
+          </p>
+
+          <div id="educator-fields-grid" class="educator-fields-grid"></div>
+        </div>
       </div>
     </section>
 

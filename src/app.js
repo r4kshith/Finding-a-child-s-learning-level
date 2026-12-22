@@ -13,6 +13,10 @@ import {
   getEducatorMonitoringSummary,
   getEducatorListItems,
 } from "./educators.js";
+import {
+  SIMULATED_ROLES,
+  resolveEducatorViewAccess,
+} from "./accessControl.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -159,6 +163,7 @@ const state = {
   educators: [],
   selectedStudentId: "",
   selectedEducatorId: "",
+  role: "head", // "head" | "educator" | "viewer" (prototype demonstration only)
   educatorViewMode: "list", // "list" | "detail"
   viewMode: "monthly", // "monthly" | "yearly"
   year: 2026,
@@ -216,6 +221,10 @@ const els = {
   educatorListView: document.getElementById("educator-list-view"),
   educatorDetailView: document.getElementById("educator-detail-view"),
   educatorListBody: document.getElementById("educator-list-body"),
+  roleSelect: document.getElementById("role-select"),
+  educatorAccessDenied: document.getElementById("educator-access-denied"),
+  educatorDeniedMessage: document.getElementById("educator-denied-message"),
+  educatorAuthorizedContent: document.getElementById("educator-authorized-content"),
 };
 
 async function loadSampleData() {
@@ -306,6 +315,15 @@ function populateControls() {
     els.educatorSelect.appendChild(opt);
   }
   els.educatorSelect.value = state.selectedEducatorId;
+
+  els.roleSelect.innerHTML = "";
+  for (const r of SIMULATED_ROLES) {
+    const opt = document.createElement("option");
+    opt.value = r.key;
+    opt.textContent = r.label;
+    els.roleSelect.appendChild(opt);
+  }
+  els.roleSelect.value = state.role;
 }
 
 function updateSummaryCards(summary) {
@@ -624,6 +642,20 @@ function renderObservations(student) {
 }
 
 function renderEducatorMonitoring() {
+  // Route/view-level access check (not just hiding a nav link).
+  const access = resolveEducatorViewAccess(state.role);
+  if (!access.allowed) {
+    els.educatorAccessDenied.hidden = false;
+    els.educatorDeniedMessage.textContent = access.message;
+    els.educatorAuthorizedContent.hidden = true;
+    els.educatorListBody.innerHTML = "";
+    els.educatorFieldsGrid.innerHTML = "";
+    return;
+  }
+
+  els.educatorAccessDenied.hidden = true;
+  els.educatorAuthorizedContent.hidden = false;
+
   const isList = state.educatorViewMode === "list";
   els.btnEduList.classList.toggle("active", isList);
   els.btnEduList.setAttribute("aria-selected", String(isList));
@@ -813,6 +845,17 @@ async function init() {
   els.btnBackToEduList.addEventListener("click", () => {
     state.educatorViewMode = "list";
     renderEducatorMonitoring();
+  });
+
+  els.roleSelect.addEventListener("change", (e) => {
+    state.role = e.target.value;
+    renderEducatorMonitoring();
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#section-educators") {
+      renderEducatorMonitoring();
+    }
   });
 
   els.btnMonthly.addEventListener("click", () => {

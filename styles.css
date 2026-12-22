@@ -794,3 +794,35 @@ html {
   align-items: center;
   gap: 8px;
 }
+
+.role-switch-box {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.role-note {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.access-denied-box {
+  background: var(--absent-bg);
+  border: 1px solid var(--absent-border);
+  color: var(--absent);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+.access-denied-box h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.access-denied-box p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text);
+}
