@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   EDUCATOR_MONITORING_FIELDS,
   getEducatorMonitoringSummary,
+  getEducatorListItems,
 } from "../src/educators.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -52,4 +53,13 @@ test("getEducatorMonitoringSummary returns all 5 fields for EDU-SIM-001 and miss
   assert.equal(summary3.fields.length, 5);
   assert.ok(summary3.fields.every((f) => f.isMissing === true));
   assert.ok(summary3.fields.every((f) => f.value === "— Not yet recorded"));
+});
+
+test("getEducatorListItems lists simulated profiles without rankings or scores", () => {
+  const list = getEducatorListItems(sampleData.educators);
+  assert.equal(list.length, 3);
+  assert.equal(list[0].educator_id, "EDU-SIM-001");
+  assert.equal(list[0].isSimulated, true);
+  assert.equal(list[0].rank, undefined);
+  assert.equal(list[0].score, undefined);
 });

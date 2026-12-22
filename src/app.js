@@ -9,7 +9,10 @@ import {
   extractInitialObservations,
   addObservation,
 } from "./observations.js";
-import { getEducatorMonitoringSummary } from "./educators.js";
+import {
+  getEducatorMonitoringSummary,
+  getEducatorListItems,
+} from "./educators.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -156,6 +159,7 @@ const state = {
   educators: [],
   selectedStudentId: "",
   selectedEducatorId: "",
+  educatorViewMode: "list", // "list" | "detail"
   viewMode: "monthly", // "monthly" | "yearly"
   year: 2026,
   month: 1, // 1-12
@@ -206,6 +210,12 @@ const els = {
   educatorCentre: document.getElementById("educator-centre"),
   educatorPeriod: document.getElementById("educator-period"),
   educatorFieldsGrid: document.getElementById("educator-fields-grid"),
+  btnEduList: document.getElementById("btn-edu-list"),
+  btnEduDetail: document.getElementById("btn-edu-detail"),
+  btnBackToEduList: document.getElementById("btn-back-to-edu-list"),
+  educatorListView: document.getElementById("educator-list-view"),
+  educatorDetailView: document.getElementById("educator-detail-view"),
+  educatorListBody: document.getElementById("educator-list-body"),
 };
 
 async function loadSampleData() {
@@ -614,6 +624,53 @@ function renderObservations(student) {
 }
 
 function renderEducatorMonitoring() {
+  const isList = state.educatorViewMode === "list";
+  els.btnEduList.classList.toggle("active", isList);
+  els.btnEduList.setAttribute("aria-selected", String(isList));
+  els.btnEduDetail.classList.toggle("active", !isList);
+  els.btnEduDetail.setAttribute("aria-selected", String(!isList));
+  els.educatorListView.hidden = !isList;
+  els.educatorDetailView.hidden = isList;
+
+  const listItems = getEducatorListItems(state.educators);
+  els.educatorListBody.innerHTML = "";
+  for (const item of listItems) {
+    const tr = document.createElement("tr");
+
+    const tdId = document.createElement("td");
+    const strongId = document.createElement("strong");
+    strongId.textContent = item.educator_id;
+    tdId.appendChild(strongId);
+
+    const tdCentre = document.createElement("td");
+    tdCentre.textContent = item.centre_label;
+
+    const tdPeriod = document.createElement("td");
+    tdPeriod.textContent = item.review_period;
+
+    const tdStatus = document.createElement("td");
+    const simBadge = document.createElement("span");
+    simBadge.className = "sim-tag";
+    simBadge.textContent = "Simulated";
+    tdStatus.appendChild(simBadge);
+
+    const tdAction = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "month-link-btn";
+    btn.textContent = "View Profile";
+    btn.addEventListener("click", () => {
+      state.selectedEducatorId = item.educator_id;
+      els.educatorSelect.value = item.educator_id;
+      state.educatorViewMode = "detail";
+      renderEducatorMonitoring();
+    });
+    tdAction.appendChild(btn);
+
+    tr.append(tdId, tdCentre, tdPeriod, tdStatus, tdAction);
+    els.educatorListBody.appendChild(tr);
+  }
+
   const educator =
     state.educators.find((e) => e.educator_id === state.selectedEducatorId) ||
     state.educators[0];
@@ -629,9 +686,18 @@ function renderEducatorMonitoring() {
       ? "educator-field-card missing"
       : "educator-field-card";
 
+    const head = document.createElement("div");
+    head.className = "educator-field-head";
+
     const label = document.createElement("span");
     label.className = "educator-field-label";
     label.textContent = field.label;
+
+    const simTag = document.createElement("span");
+    simTag.className = "sim-tag";
+    simTag.textContent = field.isMissing ? "Simulated · Missing" : "Simulated";
+
+    head.append(label, simTag);
 
     const value = document.createElement("strong");
     value.className = "educator-field-value";
@@ -641,7 +707,7 @@ function renderEducatorMonitoring() {
     notes.className = "educator-field-notes";
     notes.textContent = field.notes;
 
-    card.append(label, value, notes);
+    card.append(head, value, notes);
     els.educatorFieldsGrid.appendChild(card);
   }
 }
@@ -731,6 +797,21 @@ async function init() {
 
   els.educatorSelect.addEventListener("change", (e) => {
     state.selectedEducatorId = e.target.value;
+    renderEducatorMonitoring();
+  });
+
+  els.btnEduList.addEventListener("click", () => {
+    state.educatorViewMode = "list";
+    renderEducatorMonitoring();
+  });
+
+  els.btnEduDetail.addEventListener("click", () => {
+    state.educatorViewMode = "detail";
+    renderEducatorMonitoring();
+  });
+
+  els.btnBackToEduList.addEventListener("click", () => {
+    state.educatorViewMode = "list";
     renderEducatorMonitoring();
   });
 

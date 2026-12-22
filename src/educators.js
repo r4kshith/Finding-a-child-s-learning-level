@@ -64,3 +64,19 @@ export function getEducatorMonitoringSummary(educator) {
     fields,
   };
 }
+
+/**
+ * Build educator list entries without adding rankings, scores, or performance judgements.
+ *
+ * @param {Array<Record<string, any>>} educators
+ */
+export function getEducatorListItems(educators) {
+  if (!Array.isArray(educators)) return [];
+
+  return educators.map((edu) => ({
+    educator_id: edu.educator_id || "",
+    centre_label: edu.centre_label || "",
+    review_period: edu.review_period || "",
+    isSimulated: true,
+  }));
+}
