@@ -819,6 +819,11 @@ async function init() {
     state.selectedEducatorId = state.educators[0].educator_id;
   }
 
+  const roleParam = new URLSearchParams(window.location.search).get("role");
+  if (roleParam && SIMULATED_ROLES.some((r) => r.key === roleParam)) {
+    state.role = roleParam;
+  }
+
   populateControls();
 
   els.studentSelect.addEventListener("change", (e) => {
@@ -922,6 +927,11 @@ async function init() {
   });
 
   render();
+
+  if (window.location.hash) {
+    const target = document.querySelector(window.location.hash);
+    if (target) target.scrollIntoView({ behavior: "instant" });
+  }
 }
 
 init();
