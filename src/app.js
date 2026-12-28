@@ -17,6 +17,10 @@ import {
   SIMULATED_ROLES,
   resolveEducatorViewAccess,
 } from "./accessControl.js";
+import {
+  getAvailableCentres,
+  filterStudentsByCentre,
+} from "./studentFilter.js";
 
 // Fallback data used only if index.html is opened directly via file:// where fetch() is blocked.
 const FALLBACK_RECORDS = [
@@ -161,6 +165,7 @@ const FALLBACK_EDUCATORS = [
 const state = {
   records: [],
   educators: [],
+  selectedCentre: "all",
   selectedStudentId: "",
   selectedEducatorId: "",
   role: "head", // "head" | "educator" | "viewer" (prototype demonstration only)
@@ -173,6 +178,7 @@ const state = {
 };
 
 const els = {
+  centreFilter: document.getElementById("centre-filter"),
   studentSelect: document.getElementById("student-select"),
   centreLabel: document.getElementById("centre-label"),
   allTimeCount: document.getElementById("all-time-count"),
@@ -222,6 +228,7 @@ const els = {
   educatorDetailView: document.getElementById("educator-detail-view"),
   educatorListBody: document.getElementById("educator-list-body"),
   roleSelect: document.getElementById("role-select"),
+  roleStatusNote: document.getElementById("role-status-note"),
   educatorAccessDenied: document.getElementById("educator-access-denied"),
   educatorDeniedMessage: document.getElementById("educator-denied-message"),
   educatorAuthorizedContent: document.getElementById("educator-authorized-content"),
@@ -247,22 +254,52 @@ async function loadSampleData() {
   return { records: FALLBACK_RECORDS, educators: FALLBACK_EDUCATORS };
 }
 
+function getFilteredRecords() {
+  return filterStudentsByCentre(state.records, state.selectedCentre);
+}
+
 function getSelectedStudent() {
+  const filtered = getFilteredRecords();
   return (
-    state.records.find((r) => r.student_id === state.selectedStudentId) ||
-    state.records[0]
+    filtered.find((r) => r.student_id === state.selectedStudentId) ||
+    filtered[0]
   );
 }
 
-function populateControls() {
+function populateStudentSelect() {
+  const filtered = getFilteredRecords();
   els.studentSelect.innerHTML = "";
-  for (const rec of state.records) {
+  for (const rec of filtered) {
     const opt = document.createElement("option");
     opt.value = rec.student_id;
     opt.textContent = `${rec.student_id} (${rec.centre_label})`;
     els.studentSelect.appendChild(opt);
   }
+  if (
+    filtered.length > 0 &&
+    !filtered.some((r) => r.student_id === state.selectedStudentId)
+  ) {
+    state.selectedStudentId = filtered[0].student_id;
+  }
   els.studentSelect.value = state.selectedStudentId;
+}
+
+function populateControls() {
+  els.centreFilter.innerHTML = "";
+  const allCentresOpt = document.createElement("option");
+  allCentresOpt.value = "all";
+  allCentresOpt.textContent = "All Centres";
+  els.centreFilter.appendChild(allCentresOpt);
+
+  for (const centre of getAvailableCentres(state.records)) {
+    const opt = document.createElement("option");
+    opt.value = centre;
+    opt.textContent = centre;
+    els.centreFilter.appendChild(opt);
+  }
+  els.centreFilter.value = state.selectedCentre;
+
+  populateStudentSelect();
 
   els.monthSelect.innerHTML = "";
   MONTH_NAMES.forEach((name, idx) => {
@@ -644,6 +681,11 @@ function renderObservations(student) {
 function renderEducatorMonitoring() {
   // Route/view-level access check (not just hiding a nav link).
   const access = resolveEducatorViewAccess(state.role);
+  if (els.roleStatusNote) {
+    els.roleStatusNote.textContent = access.allowed
+      ? "Prototype demo · Full student & educator access (not production-secure)"
+      : "Prototype demo · Student views only (Educator Monitoring restricted)";
+  }
   if (!access.allowed) {
     els.educatorAccessDenied.hidden = false;
     els.educatorDeniedMessage.textContent = access.message;
@@ -825,6 +867,13 @@ async function init() {
   }
 
   populateControls();
+
+  els.centreFilter.addEventListener("change", (e) => {
+    state.selectedCentre = e.target.value;
+    populateStudentSelect();
+    els.obsFeedback.hidden = true;
+    render();
+  });
 
   els.studentSelect.addEventListener("change", (e) => {
     state.selectedStudentId = e.target.value;

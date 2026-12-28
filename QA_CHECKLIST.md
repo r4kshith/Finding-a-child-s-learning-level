@@ -1,27 +1,28 @@
-# Complete Prototype QA Checklist
+# Complete Prototype QA Checklist & Final Fix Log
 
-All checks below were run using **simulated records only** (`STU-SIM-001`, `STU-SIM-002`, `STU-SIM-003`, `EDU-SIM-001`, `EDU-SIM-002`, `EDU-SIM-003`). No real child or educator personal data was used.
+All checks below were run using **simulated records only** (`STU-SIM-001`..`003`, `EDU-SIM-001`..`003`). No real child or educator personal data was used. The prototype is **not** ready for real child data.
 
-## 1. Role Access & Educator Profile Flow
-- **Authorised Head Access (`head`)**: Checked switching to `Authorised Head` and opening `4. Educator Monitoring`.
-  - **Outcome**: Pass — Educator List (`EDU-SIM-001`, `EDU-SIM-002`, `EDU-SIM-003`) opens and clicking `View Profile` renders the Profile Detail view.
-- **Visible Five Monitoring Fields**: Checked Profile Detail for `EDU-SIM-001` (`Centre-North-Demo`), `EDU-SIM-002` (`Centre-South-Demo`), and missing-data case `EDU-SIM-003` (`Centre-East-Demo`).
-  - **Outcome**: Pass — All five fields appear (`Educator Attendance`, `Language Proficiency`, `Teaching Creativity`, `Quality of Documentation`, `Achievement of Learning Targets`), clearly tagged `Simulated` (or `— Not yet recorded` for `EDU-SIM-003`), with no rankings or scores.
-- **Blocked Non-Head Access (`educator`, `viewer`)**: Checked opening `4. Educator Monitoring` and `#section-educators` as `Educator (Non-Head)` and `Viewer (Non-Head)`.
-  - **Outcome**: Pass — Educator data is cleared/hidden and `#educator-access-denied` displays the denial message.
+## 1. Focused Fixes Applied (Before & After)
+1. **Standalone Centre Filter (`index.html`, `src/studentFilter.js`, `src/app.js`)**:
+   - *Before*: Test notes flagged that no standalone centre filter existed—users could only see centre labels inside the `Student ID` dropdown.
+   - *After*: Added a **Centre** dropdown (`All Centres`, `Centre-East-Demo`, `Centre-North-Demo`, `Centre-South-Demo`) that filters `Student ID` options and updates all student sections cleanly.
+2. **Immediate Role Scope Visibility (`src/app.js`)**:
+   - *Before*: The role switch note showed static text regardless of role, so non-head users only discovered their restriction after scrolling to `4. Educator Monitoring`.
+   - *After*: `#role-status-note` updates dynamically (`Full student & educator access` vs `Student views only (Educator Monitoring restricted)`).
 
-## 2. Donor Portal Placeholder Flow
-- **Donor Placeholder Label & Undefined Status**: Checked clicking `Donor portal — placeholder` in the navigation bar to open `donor.html`, and clicking `← Return to Student & Educator Views` to return to `index.html`.
-  - **Outcome**: Pass — `donor.html` is separate from student/educator views, explicitly states donor requirements and functions have not yet been defined and need SparkL’s input, and contains no donor dashboard, metrics, sample data, or actions.
+## 2. Re-Run Checks After Fixes (Simulated Records Only)
+- **Centre Filtering**: Selecting `Centre-North-Demo`, `Centre-South-Demo`, `Centre-East-Demo`, or `All Centres` filters the `Student ID` list and updates Attendance, Learning Progress, and Observations. **Outcome**: Fixed & Pass.
+- **Role Access & Educator Monitoring**: `Authorised Head` opens Educator List and all 5 monitoring fields; `Educator (Non-Head)` and `Viewer (Non-Head)` are blocked via `#educator-access-denied` even on direct `#section-educators` hash. **Outcome**: Pass.
+- **Donor Placeholder**: `Donor portal — placeholder` (`donor.html`) remains separate with undefined functions and zero metrics/actions. **Outcome**: Pass.
+- **Automated Test Suite**: `node --test tests/*.test.mjs` — **30 / 30 tests passing**.
 
-## 3. Navigation & Label Fixes Applied
-- **Topbar & Title Clarity (`index.html`)**: Updated `<title>` and top header from *"Attendance Overview"* to *"Student & Educator Records"* (`SparkL Prototype · Simulated Records`) and added a dedicated *"Attendance Overview"* heading inside `#section-attendance`, since the page now covers student records, educator monitoring, and the donor placeholder link.
-
-## 4. Automated Test Results
-- `node --test tests/*.test.mjs`: **28 / 28 tests passing** (`attendance`, `learningProgress`, `observations`, `journey`, `educators`, `accessControl`, `donorPortal`, `completePrototype`).
-
-## 5. Known Limitations
-- **Prototype Role Switch**: Runs in client-side JavaScript for demonstration only; **not production-secure** (real authentication and server-side authorization are required before production use).
-- **Placeholder Labels**: Subject levels, assessment periods, and educator monitoring ratings use `[PLACEHOLDER]` labels pending SparkL’s official rubrics and definitions.
-- **Donor Portal**: Intentionally left as an undefined placeholder until SparkL specifies donor requirements.
-- **Client-Side Observation Storage**: New educator observations are saved in browser `localStorage` per simulated student ID rather than a backend database.
+## 3. Issue Status: Fixed, Open, or Needs SparkL Decision
+- **Fixed**: Standalone centre filter (`#centre-filter`), dynamic role-scope indicator (`#role-status-note`), top-level page/section titles, `—` Attendance Rate for `0` sessions, and observation empty-state distinction.
+- **Open (Known Limitations)**:
+  - Student name search is not implemented (fictional UIDs + centre filter only).
+  - Recording new periodic assessment levels is not implemented (observations only, saved in `localStorage`).
+  - Role switch is client-side only (**not production-secure**).
+- **Needs SparkL Decision**:
+  - Official Kannada, English, and Mathematics level names/tiers (currently `[PLACEHOLDER]`).
+  - Official educator monitoring rating rubrics & Brief 19 alignment (whether educators can view their own summary).
+  - Donor portal audience, purpose, permitted aggregated information, and authentication model.
